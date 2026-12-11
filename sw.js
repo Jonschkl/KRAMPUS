@@ -1,9 +1,14 @@
 /* Service worker: speichert das Spiel für schnelles Laden und Offline-Spielen (nur wenn die Seite selbst gehostet wird). */
-const CACHE='krampuslauf-v2';
+const CACHE='krampuslauf-v5';
 const FILES=['./','./index.html','./game.js','./krampus-model.js','./krampus-lod.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-180.png',
  'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
- ...['bell0','bell1','bell2','bell3','bell4','bell5','bell6','bell7','rute_miss','rute_hit','growl0','growl1','growl2','scream0','scream1','scream2','yelp0','yelp1','laugh0','laugh1','cry0','cry1','horn'].map(n=>'./snd/'+n+'.mp3'),
- ...['music','crowd','engine','torch','bengal'].map(n=>'./snd/'+n+'.wav')];
+ ...['schellen0','schellen1','schellen2','schellen3','bell0','bell1','bell2','bell3','bell4','bell5','bell6','bell7','bell8','bell9','bell10','bell11','rute_miss','rute_hit','growl0','growl1','growl2','scream0','scream1','scream2','yelp0','yelp1','laugh0','laugh1','cry0','cry1','horn'].map(n=>'./snd/'+n+'.mp3'),
+ ...['crowd','engine','torch','bengal'].map(n=>'./snd/'+n+'.wav')];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
-self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});
+/* Spielcode und Seite: zuerst Netz (damit Updates sofort ankommen), sonst Cache. Modelle, Geräusche, Bilder: zuerst Cache. */
+self.addEventListener('fetch',e=>{
+  const u=new URL(e.request.url);
+  const fresh=e.request.mode==='navigate'||/\/(index\.html|game\.js|sw\.js|manifest\.webmanifest)?$/.test(u.pathname)&&!/krampus-(model|lod)\.js$/.test(u.pathname);
+  if(fresh){e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE).then(ca=>ca.put(e.request,c));return r;}).catch(()=>caches.match(e.request)));}
+  else e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});

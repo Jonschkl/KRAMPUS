@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Krampuslauf Testversion</title>
-<meta name="claude:search" content="Eine graue 3D-Testversion eines Krampuslaufs, die im Browser läuft. Du gehst als Krampus mit WASD und Shift durch eine abgesperrte Straße zwischen Absperrgittern, hinter einem alten Traktor mit Holzgerüst her, und erschreckst das Publikum, ohne es zu übertreiben. Nächtliche Schneestimmung mit animierten Krampussen mit Holzmaske, Fell, Glocke und Rute, mit Laternen, Fackeln, bengalischem Feuer, Rauch, Musik und Publikum, das schreit, lacht und weint; ein Third-Person-Prototyp.">
+<meta name="claude:search" content="Eine graue 3D-Testversion eines Krampuslaufs, die im Browser läuft. Du gehst als Krampus mit WASD und Shift durch eine schmale, kurvige Bergstraße mit Haarnadelkurve zwischen Absperrgittern und dichtem Publikum, hinter einem alten Traktor mit Holzgerüst her, und erschreckst das Publikum, ohne es zu übertreiben. Nächtliche Schneestimmung mit animierten Krampussen mit Holzmaske, Fell, Glocke und Rute, mit Laternen, Fackeln, bengalischem Feuer, Rauch und Publikum, das schreit, lacht und weint; ein Third-Person-Prototyp.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -61,6 +61,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .card button{font:600 17px "Source Sans 3",sans-serif;background:var(--ember);color:#fff;border:0;border-radius:4px;padding:12px 22px;min-height:44px;cursor:pointer}
 .card button:focus-visible{outline:3px solid var(--snow);outline-offset:2px}
 .card small{display:block;margin-top:14px;color:var(--mut);font-size:13px}
+.bellpick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}.bellpick span{font-weight:600;margin-right:4px}
+.bellpick button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:8px 14px;border-radius:4px;border:2px solid #ffffff40;background:#0c1311;color:var(--ink);cursor:pointer}
+.bellpick button[aria-pressed=true]{border-color:var(--ember);background:#3a160c}
+.bellpick button:focus-visible{outline:3px solid var(--snow);outline-offset:2px}
 .sum{display:grid;grid-template-columns:1fr auto;gap:4px 20px;margin:0 0 16px}
 .sum span:nth-child(even){text-align:right;font-weight:600}
 #game{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -87,7 +91,7 @@ body.tc #prompt{bottom:96px}
     <div class="stats"><span>Spannung<b id="sc">0</b></span><span>Buam dawischt<b id="ct">0</b></span><span>Verwarnungen<b id="wr">0/3</b></span></div>
   </div>
   <div class="hud tr">
-    <div id="band">Bei da Pass</div><br><button id="bMus" class="mus">Musik: an</button>
+    <div id="band">Bei da Pass</div>
     <div class="legend">
       <span>fad<i class="dot" style="background:#6d7f99"></i></span>
       <span>Spannung (gut)<i class="dot" style="background:#ffc23d"></i></span>
@@ -105,24 +109,27 @@ body.tc #prompt{bottom:96px}
     <button id="bCam">Kamera</button><button id="bFackel">Fackel</button><button id="bBengal">Bengal</button>
     <button id="bKlim" class="klim">Klettern</button>
   </div>
-  <div class="hud bl"><kbd>WASD</kbd> gehen · <kbd>Shift</kbd> rennen · <kbd>Leertaste</kbd> springen · <kbd>F</kbd> Rute · <kbd>G</kbd> Rute auf d’Haxn · <kbd>R</kbd> knurren · <kbd>T</kbd> Fackel · <kbd>B</kbd> Bengal · <kbd>M</kbd> Musik · <kbd>E</kbd> klettern · ziehen oder <kbd>←</kbd><kbd>→</kbd> Kamera</div>
+  <div class="hud bl"><kbd>WASD</kbd> gehen · <kbd>Shift</kbd> rennen · <kbd>Leertaste</kbd> springen · linke Maustaste Haxn · rechte Maustaste Ruatn · <kbd>R</kbd> knurren · <kbd>T</kbd> Fackel · <kbd>B</kbd> Bengal · <kbd>E</kbd> klettern · Maus bewegen Kamera · <kbd>Esc</kbd> Maus frei</div>
 
   <div id="start" class="ov"><div class="card">
     <h1>Krampuslauf</h1>
     <p class="sub">Graue Testversion</p>
-    <p>Dei erster Lauf mit da Pass – vor und hinter euch laufen no zwoa andere Passn mit! Bleib beim Traktor, renn frei zwischen de Absperrgitter umanand und schreck de Leit – aber ned z'vü.</p>
+    <p>Dei erster Lauf mit da Pass – durchs Bergdorf, über d’Kehre obi bis zum Dorfplatz. Vor und hinter euch laufen no zwoa andere Passn mit! Bleib beim Traktor, renn frei zwischen de Absperrgitter umanand und schreck de Leit – aber ned z'vü.</p>
     <ul>
       <li><kbd>WASD</kbd> gehen, dazu <kbd>Shift</kbd> zum Rennen</li>
       <li><kbd>Leertaste</kbd> springen (die Glocke schlägt bei der Landung)</li>
-      <li><kbd>F</kbd> mit der Rute zuschlagen, <kbd>G</kbd> gebückt auf d’Haxn schlagen, <kbd>R</kbd> knurren (kostet Ausdauer)</li><li><kbd>T</kbd> Fackel nehmen oder weglegen, <kbd>B</kbd> bengalisches Feuer. Feuer macht de Leit nervös.</li><li><kbd>M</kbd> Musik an/aus. Mit Ton spielen!</li><li>Gamecontroller: linker Stick gehen (ganz = rennen), rechter Stick Kamera, A springen, X Rute, Y Rute auf d’Haxn, B knurren, R1 klettern, Steuerkreuz hoch/runter Fackel/Bengal, Start = los.</li>
+      <li><b>Rechte Maustaste</b> (oder <kbd>F</kbd>): mit der Ruatn zuschlagen. <b>Linke Maustaste</b> (oder <kbd>G</kbd>): gebückt auf d’Haxn schlagen. <kbd>R</kbd> knurren.</li><li><kbd>T</kbd> Fackel nehmen oder weglegen, <kbd>B</kbd> bengalisches Feuer. Feuer macht de Leit nervös.</li><li>Mit Ton spielen!</li><li>Gamecontroller: linker Stick gehen (ganz = rennen), rechter Stick Kamera, A springen, X Rute, Y Rute auf d’Haxn, B knurren, R1 klettern, Steuerkreuz hoch/runter Fackel/Bengal, Start = los.</li>
       <li><kbd>E</kbd> an der Leiter hinter dem Traktor: aufs Holzgerüst. Bei de Buam, de di foppen (lila Kugel): übers Gitter.</li>
-      <li>Mit der Maus ziehen oder <kbd>←</kbd> <kbd>→</kbd>, um die Kamera zu drehen</li>
+      <li>Maus bewegen dreht die Kamera (nach einem Klick ins Bild wird der Mauszeiger gefangen, <kbd>Esc</kbd> gibt ihn frei). <kbd>←</kbd> <kbd>→</kbd> gehen auch.</li>
     </ul>
     <p>Gelbe Kugel über jemandem = Spannung, damit sammelst du Punkte. Rot = zu viel. Plärrn drei Kinder wegen dir, holn di d'Ordner aussi.</p>
     <p class="touch"><b>Auf dem iPad:</b> Joystick links zum Gehen (ganz bis zum Rand = rennen), Tasten rechts zum Springen, Rute (Ruatn), Rute auf die Beine (Haxn), Knurren, Klettern, Fackel und Bengal. Wisch über den Bildschirm, um die Kamera zu drehen, oder tipp auf Kamera, um sie hinter dich zu setzen.</p>
+    <div class="bellpick" role="group" aria-label="Glocke wählen"><span>Dei Glocke:</span>
+      <button type="button" data-bt="big" aria-pressed="true">Große Rumpiglocke</button>
+      <button type="button" data-bt="small" aria-pressed="false">Ream mit Froschmaulschellen</button></div>
     <button id="go">Auf geht's!</button>
     <small id="load">Krampus-Modell wird geladen…</small>
-    <small>Wegwerf-Prototyp zum Testen der Regeln. Die Krampusse verwenden eine verkleinerte Version von Maske v3e und Körper v1; die Zuschauer, der Traktor und das Dorf sind einfache Modelle, und die Zahlen sind noch nicht abgestimmt. Alle Geräusche und die Musik sind synthetisch erzeugt. Spielbar mit Tastatur oder mit Touch-Tasten auf einem Tablet. Die Mundart ist ein salzburgerisch-bairischer Anstrich, keine genaue Ortsmundart.</small>
+    <small>Wegwerf-Prototyp zum Testen der Regeln. Die Krampusse verwenden eine verkleinerte Version von Maske v3e und Körper v1; die Zuschauer, der Traktor und das Dorf sind einfache Modelle, und die Zahlen sind noch nicht abgestimmt. Alle Geräusche sind synthetisch erzeugt. Spielbar mit Tastatur oder mit Touch-Tasten auf einem Tablet. Die Mundart ist ein salzburgerisch-bairischer Anstrich, keine genaue Ortsmundart.</small>
   </div></div>
 
   <div id="end" class="ov hide"><div class="card">
