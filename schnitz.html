@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Die Schnitzwerkstatt des Krampuslauf-Playtests: eine 3D-Werkstatt im Browser, in der man eine Krampuslarve frei aus einem Block Zirbe schnitzt, mit Säge, Hohleisen, Flacheisen, Messer und Raspel. Danach setzt man Augen, Hörner, Zähne und Rosshaar auf, bemalt die Larve und nimmt sie mit in den Lauf. Dunkle Holzwerkstatt unter einer warmen Lampe, wie ein einfaches Sculpting-Programm.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Vollkorn:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="ui.css?v=20261212b">
 <style>
 :root{--bg:#120d0a;--panel:#151d20f2;--dim:#b3a998;--acc:var(--gold);--red:var(--blood);--line:#59646a}
 *{box-sizing:border-box;min-width:0}
@@ -1000,7 +1000,7 @@ function furColors(col, keep, key) {
   }
   return out;
 }
-fetch('maske-v3e-lod.js').then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => {
+fetch('maske-v3e-lod.js?v=20261212b').then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => {
   const m = parseMaskFile(t), keepIdx = [], used = new Set();
   for (let i = 0; i < m.idx.length; i += 3) {
     const a = m.idx[i], b = m.idx[i + 1], c = m.idx[i + 2];

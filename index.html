@@ -15,7 +15,7 @@
 <meta name="claude:search" content="Ein grauer 3D-Playtest eines Krampuslaufs, der im Browser läuft. Du gehst als Krampus mit WASD und Shift durch eine schmale, kurvige Bergstraße mit Haarnadelkurve zwischen Absperrgittern und dichtem Publikum, hinter einem alten Traktor mit Holzgerüst her, und erschreckst das Publikum, ohne es zu übertreiben. Nächtliche Schneestimmung mit animierten Krampussen mit Holzmaske (auch Schiachperchten-Larven mit Klappkiefer), Fell in wählbarer Farbe, Glocken oder Perchten-Rollen und Rute, mit Laternen, Fackeln, bengalischem Feuer, Rauch und Publikum, das schreit, lacht und weint; ein Third-Person-Playtest. Die Oberfläche ist im Dark-Fantasy-Stil: eiserne Rahmen mit Hörnern, Blutrot und Gold, gotische Schrift.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Vollkorn:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="ui.css?v=20261212b">
 <style>
 /* VOICE: rauw, nachtelijk, speels-eng
    IDEA: een Krampuslauf op een besneeuwde dorpsavond; de UI is gesmeed ijzer, bloedrood laken en goud
@@ -453,9 +453,10 @@ body.tc #prompt{bottom:110px}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="musik.js"></script>
-<script src="highscore.js"></script>
-<script src="game.js"></script>
-<script>try{if('serviceWorker' in navigator&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}</script>
+<script>/* Versie: zorgt dat oude opgeslagen bestanden (service worker / cache) nooit met nieuwe code gemengd worden */window.KV='20261212b';(function(){var f=window.fetch;window.fetch=function(u,o){try{if(typeof u==='string'&&!/^[a-z]+:|^\/\//i.test(u)&&u.indexOf('?')<0)u=u+'?v='+window.KV;}catch(e){}return f.call(this,u,o);};})();</script>
+<script src="musik.js?v=20261212b"></script>
+<script src="highscore.js?v=20261212b"></script>
+<script src="game.js?v=20261212b"></script>
+<script>try{if('serviceWorker' in navigator&&window.top===window)navigator.serviceWorker.register('sw.js?v=20261212b').catch(()=>{});}catch(e){}</script>
 </body>
 </html>
