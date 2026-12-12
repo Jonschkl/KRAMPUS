@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Schnitzwerkstatt – Krampuslauf Playtest</title>
+<meta name="claude:search" content="Die Schnitzwerkstatt des Krampuslauf-Playtests: eine 3D-Werkstatt im Browser, in der man eine Krampuslarve frei aus einem Block Zirbe schnitzt, mit Säge, Hohleisen, Flacheisen, Messer und Raspel. Danach setzt man Augen, Hörner, Zähne und Rosshaar auf, bemalt die Larve und nimmt sie mit in den Lauf. Dunkle Holzwerkstatt unter einer warmen Lampe, wie ein einfaches Sculpting-Programm.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Vollkorn:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+<style>
+:root{--bg:#120d0a;--panel:#151d20f2;--dim:#b3a998;--acc:var(--gold);--red:var(--blood);--line:#59646a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 var(--f-ui);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:600 15px/1.1 var(--f-ui);color:var(--ink);cursor:pointer;touch-action:manipulation;min-height:44px;padding:6px 14px;
+  background:linear-gradient(180deg,#26333a,#11181b 70%);border:2px solid transparent;
+  border-image:linear-gradient(180deg,var(--iron-hi),var(--iron) 45%,var(--iron-lo)) 1;
+  box-shadow:0 0 0 1px #050505,inset 0 1px 0 #ffffff1a,0 3px 8px #0009;text-shadow:0 1px 0 #000;transition:filter .15s,box-shadow .15s}
+button:hover{filter:brightness(1.2)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.on{color:#fff4e0;background:linear-gradient(180deg,#c02c20,#8c1913 50%,#5c0c09);box-shadow:0 0 0 1px #050505,inset 0 1px 0 #ff9b7a66,0 0 14px #ff4a2a55,0 3px 8px #0009}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 120% 95% at 50% 50%,transparent 60%,#000b 100%)}
+#top{position:fixed;top:0;left:0;right:0;padding:12px 16px 26px;display:flex;gap:14px;align-items:center;pointer-events:none;padding-top:max(12px,env(safe-area-inset-top));
+  background:linear-gradient(#0a0706d9,#0a070600);z-index:2}
+#top::before{content:"";width:62px;height:36px;flex:none;background:var(--crest) center/contain no-repeat;filter:drop-shadow(0 2px 3px #000)}
+h1{font:600 34px/1 var(--f-title);margin:0;color:var(--ink);text-shadow:0 2px 0 #000,0 0 14px #000}
+#top small{color:var(--gold);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px;padding-top:6px}
+#top nav{margin-left:auto;display:flex;gap:6px;pointer-events:auto}
+#top nav a,#top nav span{display:inline-flex;align-items:center;padding:9px 18px;min-height:42px;font-weight:700;text-decoration:none;color:var(--ink);text-shadow:0 1px 0 #000;
+  background:linear-gradient(180deg,#26333a,#11181b);border:2px solid transparent;border-image:linear-gradient(180deg,var(--iron-hi),var(--iron) 45%,var(--iron-lo)) 1;box-shadow:0 0 0 1px #050505,0 3px 8px #0009}
+#top nav span{background:linear-gradient(180deg,#c02c20,#8c1913 50%,#5c0c09);color:#fff4e0}
+#top nav a:hover{filter:brightness(1.25)}
+#tools{position:fixed;left:14px;top:78px;display:flex;flex-direction:column;gap:6px;width:176px;padding:14px 10px;z-index:1}
+#tools button{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#tools button.on{padding-left:30px;position:relative}
+#tools button.on::before{content:"";position:absolute;left:-8px;top:50%;width:36px;height:22px;transform:translateY(-50%);background:var(--crest) center/contain no-repeat;filter:drop-shadow(0 1px 2px #000)}
+#tools kbd{min-width:22px;height:22px;font-size:11px;padding:0 5px}
+#side{position:fixed;right:16px;top:78px;width:236px;padding:14px;display:none;max-height:calc(100% - 200px);overflow:auto;z-index:1}
+#side h2{display:flex;align-items:center;gap:8px;font:600 20px/1.1 var(--f-title);color:var(--gold);margin:0 0 10px;text-shadow:0 2px 0 #000}
+#side h2::after{content:"";flex:1;height:16px;background:var(--thorn) center/40px 16px repeat-x}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.sw button{min-height:40px;padding:0;border-image:none;border:2px solid #0a0a0a;box-shadow:inset 0 0 0 1px #ffffff30,0 2px 4px #000a}
+.sw button.on{border-color:var(--gold);box-shadow:0 0 0 1px #000,0 0 12px #f2c64e99;outline:0}
+.sw.fur{grid-template-columns:repeat(3,minmax(0,1fr))}.sw.fur button{min-height:46px;font-size:11px;color:#fff}
+.parts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-bottom:10px}
+.parts button{font-size:13px;padding:4px 6px}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;padding:26px 12px 12px;padding-bottom:max(12px,env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,#0a0706e6 45%)}
+#bar label{display:flex;align-items:center;gap:8px;color:var(--gold);font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:140px;height:32px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:linear-gradient(180deg,#050404,#2a2220);box-shadow:0 0 0 1px #000,0 0 0 2px #8f979b}
+input[type=range]::-moz-range-track{height:6px;background:#1a1412;box-shadow:0 0 0 1px #000,0 0 0 2px #8f979b}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;transform:rotate(45deg);background:radial-gradient(circle at 40% 35%,#ff8a5c,#c02c20 45%,#4a0806);border:2px solid #e6e8e4;box-shadow:0 0 0 1px #000}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;transform:rotate(45deg);border-radius:0;background:#c02c20;border:2px solid #e6e8e4}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;max-width:calc(100% - 24px);padding:7px 18px 7px 26px;text-align:center;pointer-events:none;
+  font:600 15px/1.3 var(--f-ui);color:var(--ink);text-shadow:0 1px 0 #000;background:linear-gradient(90deg,#0c0b0bee,#0c0b0bc4);box-shadow:0 3px 10px #000a}
+#hint::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:var(--bracket) center/100% 100% no-repeat}
+#saw{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+#load{position:fixed;inset:0;display:grid;place-items:center;font:600 30px var(--f-title);color:var(--ink);text-shadow:0 2px 0 #000;z-index:5}
+#ask,#save,#leave{position:fixed;inset:0;display:none;place-items:center;padding:12px;z-index:6;background:radial-gradient(ellipse at 50% 45%,#0a0808b0,#050404ee 85%)}
+#ask>div,#save>div,#leave>div{padding:34px 24px 22px;width:min(400px,100%);max-height:100%;overflow:visible}
+#save>div{max-height:calc(100% - 40px);overflow:auto;padding-top:24px}
+#ask>div,#leave>div{text-align:center}
+#ask p,#leave p{margin:0 0 16px;color:#ddd5c6}
+#ask .row,#save .row,#leave .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button.warn{color:#fff;background:linear-gradient(180deg,#4a0b08,#240504);border-image:none;border:2px solid var(--ember);box-shadow:0 0 0 1px #000,0 0 12px #e0462f55}
+#save h2{font:600 34px/1 var(--f-title);margin:0 0 14px;text-align:center;text-shadow:0 2px 0 #000}
+#save h3{display:flex;align-items:center;gap:8px;font:600 20px var(--f-title);color:var(--gold);margin:18px 0 8px}
+#save h3::after{content:"";flex:1;height:16px;background:var(--thorn) center/40px 16px repeat-x}
+#save label{display:block;color:var(--gold);font-weight:600;margin-bottom:6px}
+#save input{width:100%;font:16px var(--f-ui);padding:10px 12px;color:var(--ink);background:#080b0c;border:2px solid #59646a;box-shadow:inset 0 2px 6px #000;margin-bottom:12px}
+#smsg{color:var(--gold);min-height:1.4em;margin:8px 0 0}
+#slist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#slist li{display:flex;align-items:center;gap:10px;padding:6px;background:linear-gradient(90deg,#0c1113,#151d20);border:1px solid #2c3539}
+#slist img{width:52px;height:52px;object-fit:cover;background:#000;border:2px solid #59646a}
+#slist span{flex:1}#slist button{min-height:40px;font-size:14px}
+#slist button.sure{color:#fff;background:linear-gradient(180deg,#c02c20,#5c0c09)}
+.note{color:var(--dim);font-size:13px;margin:14px 0 0}
+@media (max-width:700px){#top::before{display:none}h1{font-size:26px}#top small{display:none}#tools{width:auto;top:auto;bottom:124px;flex-direction:row;flex-wrap:wrap;left:8px;right:8px;justify-content:center;padding:10px}#tools kbd{display:none}#tools button{padding:4px 10px}#tools button.on{padding-left:10px}#tools button.on::before{display:none}#side{top:64px;right:8px;width:196px;max-height:40%}#hint{bottom:auto;top:64px}input[type=range]{width:100px}}
+</style>
+<canvas id="c"></canvas>
+<svg id="saw"><line id="sawl" stroke="#e8c06c" stroke-width="3" stroke-dasharray="10 6" x1="0" y1="0" x2="0" y2="0" visibility="hidden"/></svg>
+<div id="top"><h1>Schnitzwerkstatt</h1><small>Playtest · frei schnitzen in Zirbe</small><nav><a href="index.html" id="toLauf">Krampuslauf</a><span aria-current="page">Schnitzwerkstatt</span></nav></div>
+<div id="tools" class="kf"></div>
+<div id="side" class="kf"></div>
+<div id="hint">Echte Schnitzer fangen bei den Augen an: davon hängt das ganze Gesicht ab.</div>
+<div id="bar">
+  <label>Größe <input id="size" type="range" min="2" max="18" step="0.5" value="7"></label>
+  <label>Tiefe <input id="depth" type="range" min="0.1" max="1" step="0.05" value="0.35"></label>
+  <button id="mir" class="on" title="M">Spiegeln</button>
+  <button id="rot" title="Auf Touch: drehen statt schnitzen">Drehen</button>
+  <button id="new">Neuer Block</button>
+  <button id="done" class="on">Larve fertig</button>
+</div>
+<div id="ask"><div class="kf crowned"><p>Von vorn anfangen? Was nicht als fertige Larve gespeichert ist, ist weg. Wie bei echtem Holz kann man nichts zurückholen.</p>
+  <div class="row"><button class="warn" data-s="rohling">Neuer Rohling</button><button class="warn" data-s="blok">Massiver Block</button><button data-s="">Doch nicht</button></div></div></div>
+<div id="save"><div class="kf"><h2>Larve fertig</h2>
+  <form id="sform"><label for="sname">Name der Larve</label><input id="sname" maxlength="28" autocomplete="off">
+  <div class="row"><button type="submit" class="on">Speichern</button><button type="button" id="sclose">Weiterschnitzen</button></div></form>
+  <p id="smsg" aria-live="polite"></p>
+  <h3>Meine Larven</h3><ul id="slist"></ul>
+  <p class="note">Gespeichert wird nur in diesem Browser. Im Krampuslauf stehen deine Larven in der Liste „Larve von eurer Pass“.</p></div></div>
+<div id="leave"><div class="kf crowned"><p>Diese Larve ist noch nicht gespeichert. Trotzdem zum Lauf gehen? Sie ist dann weg.</p>
+  <div class="row"><button class="warn" id="lgo">Ja, zum Lauf</button><button id="lsave" class="on">Erst speichern</button><button id="lno">Bleiben</button></div></div></div>
+<div id="load" class="kback">Die Zirbe wird hergerichtet …</div>
+
+<script>
+// Schnitz-kern: houtblok als afstandsveld (voxels), snijden, verven, ongedaan maken, surface nets.
+// Geen DOM, geen three.js: ook in node te testen.
+const CS = 16; // chunkgrootte
+const CLAMP = 4;
+
+function hash3(x, y, z) {
+  let h = (x * 374761393 + y * 668265263 + z * 2147483647) | 0;
+  h = (h ^ (h >>> 13)) * 1274126177 | 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+function noise3(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const xf = x - xi, yf = y - yi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
+  let r = 0;
+  for (let k = 0; k < 8; k++) {
+    const dx = k & 1, dy = (k >> 1) & 1, dz = (k >> 2) & 1;
+    r += hash3(xi + dx, yi + dy, zi + dz) * (dx ? u : 1 - u) * (dy ? v : 1 - v) * (dz ? w : 1 - w);
+  }
+  return r;
+}
+const lin = c => Math.pow(c, 2.2);
+
+class Block {
+  constructor(nx = 112, ny = 144, nz = 104) {
+    this.nx = nx; this.ny = ny; this.nz = nz;
+    this.n = nx * ny * nz;
+    this.F = new Float32Array(this.n);
+    this.P = new Uint32Array(this.n); // 0 = hout, anders 0x1RRGGBB
+    this.cx = (nx - 1) / 2; this.cy = (ny - 1) / 2; this.cz = (nz - 1) / 2;
+    this.ncx = Math.ceil((nx - 1) / CS); this.ncy = Math.ceil((ny - 1) / CS); this.ncz = Math.ceil((nz - 1) / CS);
+    this.dirty = new Set();
+    this.rec = null;
+    this.vmap = new Int32Array((CS + 1) ** 3);
+    this.knots = [[-20, 30, 30], [24, -28, 24], [10, 48, 10], [-30, -40, 0]];
+  }
+  idx(x, y, z) { return x + this.nx * (y + this.ny * z); }
+
+  fill(sdf) {
+    const { nx, ny, nz, F } = this;
+    for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+      const i = x + nx * (y + ny * z);
+      const edge = x === 0 || y === 0 || z === 0 || x === nx - 1 || y === ny - 1 || z === nz - 1;
+      F[i] = edge ? CLAMP : Math.max(-CLAMP, Math.min(CLAMP, sdf(x - this.cx, y - this.cy, z - this.cz)));
+    }
+    this.P.fill(0);
+    this.markAll();
+  }
+  markAll() {
+    for (let z = 0; z < this.ncz; z++) for (let y = 0; y < this.ncy; y++) for (let x = 0; x < this.ncx; x++)
+      this.dirty.add(x + ',' + y + ',' + z);
+  }
+  markBox(x0, x1, y0, y1, z0, z1) {
+    const c = (v, m) => Math.max(0, Math.min(m - 1, Math.floor(v / CS)));
+    for (let z = c(z0 - 1, this.ncz); z <= c(z1 + 1, this.ncz); z++)
+      for (let y = c(y0 - 1, this.ncy); y <= c(y1 + 1, this.ncy); y++)
+        for (let x = c(x0 - 1, this.ncx); x <= c(x1 + 1, this.ncx); x++)
+          this.dirty.add(x + ',' + y + ',' + z);
+  }
+
+  // ---- een snede: onthoudt het hout van vóór de snede, zodat de guts in één haal even diep blijft.
+  // Geen ongedaan maken: wat weg is, is weg (wens eigenaar).
+  begin() { this.rec = { f: new Map(), p: new Map() }; }
+  end() { this.rec = null; }
+  getOld(i) { const r = this.rec; return r && r.f.has(i) ? r.f.get(i) : this.F[i]; }
+
+  // ---- bemonsteren ----
+  sample(x, y, z, old) {
+    const { nx, ny, nz } = this;
+    x = Math.max(0, Math.min(nx - 1.001, x)); y = Math.max(0, Math.min(ny - 1.001, y)); z = Math.max(0, Math.min(nz - 1.001, z));
+    const xi = x | 0, yi = y | 0, zi = z | 0, xf = x - xi, yf = y - yi, zf = z - zi;
+    const g = old ? i => this.getOld(i) : i => this.F[i];
+    const i = this.idx(xi, yi, zi), sx = 1, sy = nx, sz = nx * ny;
+    const c00 = g(i) * (1 - xf) + g(i + sx) * xf, c10 = g(i + sy) * (1 - xf) + g(i + sy + sx) * xf;
+    const c01 = g(i + sz) * (1 - xf) + g(i + sz + sx) * xf, c11 = g(i + sz + sy) * (1 - xf) + g(i + sz + sy + sx) * xf;
+    return (c00 * (1 - yf) + c10 * yf) * (1 - zf) + (c01 * (1 - yf) + c11 * yf) * zf;
+  }
+  grad(x, y, z, old) {
+    const e = 0.75;
+    const gx = this.sample(x + e, y, z, old) - this.sample(x - e, y, z, old);
+    const gy = this.sample(x, y + e, z, old) - this.sample(x, y - e, z, old);
+    const gz = this.sample(x, y, z + e, old) - this.sample(x, y, z - e, old);
+    const l = Math.hypot(gx, gy, gz) || 1;
+    return [gx / l, gy / l, gz / l];
+  }
+  // straal in voxelcoördinaten; geeft {p,n} of null
+  raymarch(o, d, old) {
+    const { nx, ny, nz } = this;
+    let t0 = 0, t1 = 1e9;
+    const lo = [1, 1, 1], hi = [nx - 2, ny - 2, nz - 2];
+    for (let a = 0; a < 3; a++) {
+      if (Math.abs(d[a]) < 1e-9) { if (o[a] < lo[a] || o[a] > hi[a]) return null; continue; }
+      let ta = (lo[a] - o[a]) / d[a], tb = (hi[a] - o[a]) / d[a];
+      if (ta > tb) [ta, tb] = [tb, ta];
+      t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
+    }
+    if (t0 > t1) return null;
+    let prev = t0;
+    for (let t = t0; t <= t1; t += 0.5) {
+      const v = this.sample(o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t, old);
+      if (v < 0) {
+        let a = prev, b = t;
+        for (let k = 0; k < 8; k++) {
+          const m = (a + b) / 2;
+          if (this.sample(o[0] + d[0] * m, o[1] + d[1] * m, o[2] + d[2] * m, old) < 0) b = m; else a = m;
+        }
+        const p = [o[0] + d[0] * b, o[1] + d[1] * b, o[2] + d[2] * b];
+        return { p, n: this.grad(p[0], p[1], p[2], old) };
+      }
+      prev = t;
+    }
+    return null;
+  }
+
+  // ---- snijden: region(x,y,z) < 0 binnen het weg te halen gebied ----
+  carve(region, x0, x1, y0, y1, z0, z1) {
+    const { nx, ny, nz, F } = this;
+    x0 = Math.max(1, Math.floor(x0)); y0 = Math.max(1, Math.floor(y0)); z0 = Math.max(1, Math.floor(z0));
+    x1 = Math.min(nx - 2, Math.ceil(x1)); y1 = Math.min(ny - 2, Math.ceil(y1)); z1 = Math.min(nz - 2, Math.ceil(z1));
+    if (x0 > x1 || y0 > y1 || z0 > z1) return 0;
+    let n = 0;
+    const rf = this.rec && this.rec.f;
+    for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) {
+      let i = x0 + nx * (y + ny * z);
+      for (let x = x0; x <= x1; x++, i++) {
+        const v = -region(x, y, z);
+        if (v > F[i] && F[i] < CLAMP) {
+          if (rf && !rf.has(i)) rf.set(i, F[i]);
+          F[i] = Math.min(CLAMP, v); n++;
+        }
+      }
+    }
+    if (n) this.markBox(x0, x1, y0, y1, z0, z1);
+    return n;
+  }
+  sphere(c, r) {
+    return this.carve((x, y, z) => Math.hypot(x - c[0], y - c[1], z - c[2]) - r,
+      c[0] - r - 1, c[0] + r + 1, c[1] - r - 1, c[1] + r + 1, c[2] - r - 1, c[2] + r + 1);
+  }
+  capsule(a, b, r) {
+    const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2 || 1e-9;
+    return this.carve((x, y, z) => {
+      const px = x - a[0], py = y - a[1], pz = z - a[2];
+      const h = Math.max(0, Math.min(1, (px * ab[0] + py * ab[1] + pz * ab[2]) / L2));
+      return Math.hypot(px - ab[0] * h, py - ab[1] * h, pz - ab[2] * h) - r;
+    }, Math.min(a[0], b[0]) - r - 1, Math.max(a[0], b[0]) + r + 1, Math.min(a[1], b[1]) - r - 1, Math.max(a[1], b[1]) + r + 1,
+      Math.min(a[2], b[2]) - r - 1, Math.max(a[2], b[2]) + r + 1);
+  }
+  // beitel: haalt hout weg boven het vlak (q, n) binnen een cilinder rond c met straal r, tot hoogte h
+  chisel(c, q, n, r, h) {
+    const R = r + h + 2;
+    return this.carve((x, y, z) => {
+      const t = (x - q[0]) * n[0] + (y - q[1]) * n[1] + (z - q[2]) * n[2];
+      const ux = x - c[0], uy = y - c[1], uz = z - c[2], s = ux * n[0] + uy * n[1] + uz * n[2];
+      const rad = Math.hypot(ux - n[0] * s, uy - n[1] * s, uz - n[2] * s);
+      return Math.max(rad - r, -t, t - h);
+    }, c[0] - R, c[0] + R, c[1] - R, c[1] + R, c[2] - R, c[2] + R);
+  }
+  // zaag: haalt de kant weg waar side*(p-o)·n > 0
+  plane(o, n, side) {
+    return this.carve((x, y, z) => -side * ((x - o[0]) * n[0] + (y - o[1]) * n[1] + (z - o[2]) * n[2]),
+      0, this.nx, 0, this.ny, 0, this.nz);
+  }
+  countSides(o, n) {
+    const { nx, ny, nz, F } = this;
+    let a = 0, b = 0;
+    for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) {
+      if (F[x + nx * (y + ny * z)] >= 0) continue;
+      if ((x - o[0]) * n[0] + (y - o[1]) * n[1] + (z - o[2]) * n[2] > 0) a++; else b++;
+    }
+    return [a, b];
+  }
+  // rasp: maakt bulten zachter, haalt alleen hout weg
+  rasp(c, r, k = 0.6) {
+    const { nx, ny, F } = this;
+    const x0 = Math.max(2, Math.floor(c[0] - r)), x1 = Math.min(nx - 3, Math.ceil(c[0] + r));
+    const y0 = Math.max(2, Math.floor(c[1] - r)), y1 = Math.min(ny - 3, Math.ceil(c[1] + r));
+    const z0 = Math.max(2, Math.floor(c[2] - r)), z1 = Math.min(this.nz - 3, Math.ceil(c[2] + r));
+    if (x0 > x1 || y0 > y1 || z0 > z1) return 0;
+    const upd = [];
+    for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const dd = Math.hypot(x - c[0], y - c[1], z - c[2]);
+      if (dd > r) continue;
+      const i = x + nx * (y + ny * z);
+      if (Math.abs(F[i]) > 3) continue;
+      let s = 0;
+      for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++)
+        s += F[i + dx + nx * (dy + ny * dz)];
+      const v = F[i] + (s / 27 - F[i]) * k * (1 - dd / r);
+      if (v > F[i]) upd.push(i, v);
+    }
+    const rf = this.rec && this.rec.f;
+    for (let j = 0; j < upd.length; j += 2) {
+      const i = upd[j];
+      if (rf && !rf.has(i)) rf.set(i, F[i]);
+      F[i] = upd[j + 1];
+    }
+    if (upd.length) this.markBox(x0, x1, y0, y1, z0, z1);
+    return upd.length / 2;
+  }
+  // verf alleen dicht bij het oppervlak, zodat vers gesneden hout weer hout is
+  paint(c, r, rgb) {
+    const { nx, ny, F, P } = this;
+    const val = rgb == null ? 0 : (0x1000000 | rgb);
+    const x0 = Math.max(1, Math.floor(c[0] - r)), x1 = Math.min(nx - 2, Math.ceil(c[0] + r));
+    const y0 = Math.max(1, Math.floor(c[1] - r)), y1 = Math.min(ny - 2, Math.ceil(c[1] + r));
+    const z0 = Math.max(1, Math.floor(c[2] - r)), z1 = Math.min(this.nz - 2, Math.ceil(c[2] + r));
+    const rp = this.rec && this.rec.p;
+    let n = 0;
+    for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (Math.hypot(x - c[0], y - c[1], z - c[2]) > r) continue;
+      const i = x + nx * (y + ny * z);
+      if (Math.abs(F[i]) > 1.6 || P[i] === val) continue;
+      if (rp && !rp.has(i)) rp.set(i, P[i]);
+      P[i] = val; n++;
+    }
+    if (n) this.markBox(x0, x1, y0, y1, z0, z1);
+    return n;
+  }
+
+  // lichtere kopie op halve resolutie (voor Krampusse op afstand)
+  half() {
+    const { nx, ny, nz, F, P } = this;
+    const b = new Block(Math.ceil(nx / 2), Math.ceil(ny / 2), Math.ceil(nz / 2));
+    for (let z = 0; z < b.nz; z++) for (let y = 0; y < b.ny; y++) for (let x = 0; x < b.nx; x++) {
+      const j = x + b.nx * (y + b.ny * z);
+      if (x === 0 || y === 0 || z === 0 || x === b.nx - 1 || y === b.ny - 1 || z === b.nz - 1) { b.F[j] = CLAMP; continue; }
+      let s = 0, p = 0;
+      for (let k = 0; k < 8; k++) {
+        const X = Math.min(nx - 1, 2 * x + (k & 1)), Y = Math.min(ny - 1, 2 * y + ((k >> 1) & 1)), Z = Math.min(nz - 1, 2 * z + ((k >> 2) & 1));
+        const i = X + nx * (Y + ny * Z); s += F[i]; if (!p && P[i]) p = P[i];
+      }
+      b.F[j] = s / 8; b.P[j] = p;
+    }
+    b.wood = (x, y, z) => this.wood(2 * x, 2 * y, 2 * z);
+    b.dirty.clear();
+    return b;
+  }
+
+  // ---- kleur ----
+  wood(x, y, z) {
+    const px = x - this.cx, py = y - this.cy, pz = z - this.cz;
+    // stam staat rechtop achter het blok: jaarringen als bogen
+    const r = Math.hypot(px + 18, pz + 120) + 3.5 * noise3(px * 0.06, py * 0.015, pz * 0.06);
+    const ring = 0.5 + 0.5 * Math.sin(r * 0.9);
+    const band = Math.pow(ring, 6);
+    let cr = 0.86 - band * 0.16, cg = 0.72 - band * 0.17, cb = 0.53 - band * 0.16;
+    const f = 0.06 * (noise3(px * 0.4, py * 0.05, pz * 0.4) - 0.5);
+    cr += f; cg += f; cb += f;
+    for (const k of this.knots) {
+      const d = Math.hypot(px - k[0], (py - k[1]) * 0.8, pz - k[2]);
+      if (d < 5) { const t = Math.max(0, 1 - d / 5); cr -= 0.45 * t; cg -= 0.42 * t; cb -= 0.32 * t; }
+    }
+    return [cr, cg, cb];
+  }
+
+  // ---- surface nets per chunk ----
+  meshChunk(cx, cy, cz) {
+    const { nx, ny, nz, F, P } = this, vmap = this.vmap;
+    const x0 = cx * CS, y0 = cy * CS, z0 = cz * CS, L = CS + 1;
+    const ox = x0 - 1, oy = y0 - 1, oz = z0 - 1;
+    vmap.fill(-1);
+    const pos = [], nor = [], col = [], ind = [];
+    const sx = 1, sy = nx, sz = nx * ny;
+    const v = new Float32Array(8);
+    const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+    const ex1 = Math.min(nx - 2, x0 + CS - 1), ey1 = Math.min(ny - 2, y0 + CS - 1), ez1 = Math.min(nz - 2, z0 + CS - 1);
+    for (let z = Math.max(0, oz); z <= ez1; z++) for (let y = Math.max(0, oy); y <= ey1; y++) for (let x = Math.max(0, ox); x <= ex1; x++) {
+      const i = x + nx * (y + ny * z);
+      let mask = 0;
+      for (let k = 0; k < 8; k++) {
+        v[k] = F[i + (k & 1) * sx + ((k >> 1) & 1) * sy + ((k >> 2) & 1) * sz];
+        if (v[k] < 0) mask |= 1 << k;
+      }
+      if (mask === 0 || mask === 255) continue;
+      let ax = 0, ay = 0, az = 0, cnt = 0;
+      for (const [a, b] of E) {
+        if ((v[a] < 0) === (v[b] < 0)) continue;
+        const t = v[a] / (v[a] - v[b]);
+        ax += (a & 1) + ((b & 1) - (a & 1)) * t;
+        ay += ((a >> 1) & 1) + (((b >> 1) & 1) - ((a >> 1) & 1)) * t;
+        az += ((a >> 2) & 1) + (((b >> 2) & 1) - ((a >> 2) & 1)) * t;
+        cnt++;
+      }
+      const px = x + ax / cnt, py = y + ay / cnt, pz = z + az / cnt;
+      const n = this.grad(px, py, pz);
+      vmap[(x - ox) + L * ((y - oy) + L * (z - oz))] = pos.length / 3;
+      pos.push(px, py, pz); nor.push(n[0], n[1], n[2]);
+      // kleur: verf of hout, met wat donker in de groeven
+      const vi = this.idx(Math.round(px), Math.round(py), Math.round(pz));
+      let c;
+      if (P[vi]) { const p = P[vi]; c = [((p >> 16) & 255) / 255, ((p >> 8) & 255) / 255, (p & 255) / 255]; }
+      else c = this.wood(px, py, pz);
+      const s = this.sample(px + n[0] * 3, py + n[1] * 3, pz + n[2] * 3);
+      const ao = 0.5 + 0.5 * Math.max(0, Math.min(1, s / 2.6));
+      col.push(lin(Math.max(0, c[0] * ao)), lin(Math.max(0, c[1] * ao)), lin(Math.max(0, c[2] * ao)));
+    }
+    const V = (x, y, z) => (x < ox || y < oy || z < oz) ? -1 : vmap[(x - ox) + L * ((y - oy) + L * (z - oz))];
+    const quad = (a, b, c, d, flip) => {
+      if (a < 0 || b < 0 || c < 0 || d < 0) return;
+      if (flip) ind.push(a, c, b, a, d, c); else ind.push(a, b, c, a, c, d);
+    };
+    const fx1 = Math.min(nx - 1, x0 + CS - 1), fy1 = Math.min(ny - 1, y0 + CS - 1), fz1 = Math.min(nz - 1, z0 + CS - 1);
+    for (let z = z0; z <= fz1; z++) for (let y = y0; y <= fy1; y++) for (let x = x0; x <= fx1; x++) {
+      const i = x + nx * (y + ny * z), a = F[i] < 0;
+      if (x + 1 < nx && y >= 1 && z >= 1 && y <= ny - 2 && z <= nz - 2 && x <= nx - 2 && a !== (F[i + sx] < 0))
+        quad(V(x, y - 1, z - 1), V(x, y, z - 1), V(x, y, z), V(x, y - 1, z), !a);
+      if (y + 1 < ny && x >= 1 && z >= 1 && x <= nx - 2 && z <= nz - 2 && y <= ny - 2 && a !== (F[i + sy] < 0))
+        quad(V(x - 1, y, z - 1), V(x - 1, y, z), V(x, y, z), V(x, y, z - 1), !a);
+      if (z + 1 < nz && x >= 1 && y >= 1 && x <= nx - 2 && y <= ny - 2 && z <= nz - 2 && a !== (F[i + sz] < 0))
+        quad(V(x - 1, y - 1, z), V(x, y - 1, z), V(x, y, z), V(x - 1, y, z), !a);
+    }
+    return { pos: new Float32Array(pos), nor: new Float32Array(nor), col: new Float32Array(col), ind: pos.length / 3 > 65535 ? new Uint32Array(ind) : new Uint16Array(ind) };
+  }
+}
+
+// ---- startvormen (coördinaten t.o.v. het midden) ----
+function sdEllipsoid(x, y, z, rx, ry, rz) {
+  const k0 = Math.hypot(x / rx, y / ry, z / rz), k1 = Math.hypot(x / (rx * rx), y / (ry * ry), z / (rz * rz));
+  return k1 === 0 ? -Math.min(rx, ry, rz) : k0 * (k0 - 1) / k1;
+}
+const SHAPES = {
+  // voorgezaagde Rohling: bol voorkant, vlakke achterkant, van achteren uitgehold
+  rohling(x, y, z) {
+    const outer = Math.max(sdEllipsoid(x, y, z - 4, 44, 60, 36), -(z + 18));
+    const inner = sdEllipsoid(x, y + 2, z + 22, 34, 50, 40);
+    return Math.max(outer, -inner);
+  },
+  // massief blok Zirbe
+  blok(x, y, z) {
+    const qx = Math.abs(x) - 41, qy = Math.abs(y) - 59, qz = Math.abs(z - 6) - 27;
+    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - 3;
+  },
+};
+
+if (typeof module !== 'undefined') module.exports = { Block, SHAPES, CS };
+
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+{
+const $ = s => document.querySelector(s);
+const cv = $('#c');
+const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+ren.setPixelRatio(Math.min(devicePixelRatio, 2));
+ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x15100c);
+scene.fog = new THREE.Fog(0x15100c, 420, 900);
+const cam = new THREE.PerspectiveCamera(35, 1, 1, 2000);
+
+// licht: warme werkplaatslamp links boven, koel tegenlicht
+scene.add(new THREE.HemisphereLight(0xffe2bd, 0x2a1c12, 0.55));
+const key = new THREE.DirectionalLight(0xffd7a0, 2.6); key.position.set(-160, 220, 260); scene.add(key);
+const fill = new THREE.DirectionalLight(0x9fb4ff, 0.45); fill.position.set(220, 40, 120); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffb070, 0.9); rim.position.set(60, 120, -260); scene.add(rim);
+
+// werkbank
+const bench = new THREE.Mesh(new THREE.BoxGeometry(520, 14, 300), new THREE.MeshStandardMaterial({ color: 0x4a3322, roughness: 0.9 }));
+bench.position.set(0, -86, -20); scene.add(bench);
+const chips = new THREE.Group(); scene.add(chips);
+{ // wat houtkrullen op de bank
+  const g = new THREE.TorusGeometry(3, 0.8, 4, 10, Math.PI * 1.4), m = new THREE.MeshStandardMaterial({ color: 0xd9b98a, roughness: 0.9 });
+  for (let i = 0; i < 40; i++) { const c = new THREE.Mesh(g, m); c.position.set((Math.random() - .5) * 300, -78, (Math.random() - .5) * 160); c.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3); chips.add(c); }
+}
+
+const block = new Block();
+const C = new THREE.Vector3(block.cx, block.cy, block.cz);
+const wood = new THREE.Group(); wood.position.copy(C).negate(); scene.add(wood);
+const parts = new THREE.Group(); scene.add(parts);
+const woodMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0, side: THREE.DoubleSide });
+const chunks = new Map();
+
+function remesh() {
+  if (!block.dirty.size) return;
+  for (const k of block.dirty) {
+    const [x, y, z] = k.split(',').map(Number);
+    const m = block.meshChunk(x, y, z);
+    let mesh = chunks.get(k);
+    if (!m.ind.length) { if (mesh) { wood.remove(mesh); mesh.geometry.dispose(); chunks.delete(k); } continue; }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(m.pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(m.nor, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(m.col, 3));
+    g.setIndex(new THREE.BufferAttribute(m.ind, 1));
+    if (mesh) { mesh.geometry.dispose(); mesh.geometry = g; }
+    else { mesh = new THREE.Mesh(g, woodMat); chunks.set(k, mesh); wood.add(mesh); }
+  }
+  block.dirty.clear();
+}
+
+// ---- camera ----
+const orbit = { th: 0.35, ph: 1.32, r: 330, tx: 0, ty: 5 };
+function placeCam() {
+  orbit.ph = Math.max(0.25, Math.min(2.6, orbit.ph)); orbit.r = Math.max(120, Math.min(700, orbit.r));
+  cam.position.set(orbit.tx + orbit.r * Math.sin(orbit.ph) * Math.sin(orbit.th), orbit.ty + orbit.r * Math.cos(orbit.ph), orbit.r * Math.sin(orbit.ph) * Math.cos(orbit.th));
+  cam.lookAt(orbit.tx, orbit.ty, 0);
+}
+function resize() { const w = innerWidth, h = innerHeight; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize);
+
+// ---- gereedschap ----
+const TOOLS = [
+  { id: 'zaag', name: 'Säge', hint: 'Zieh eine Linie übers Holz. Das kleinere Stück fällt ab: so sägst du den Rohling zu.' },
+  { id: 'guts', name: 'Hohleisen', hint: 'Runde Schnitte: Augenhöhlen, Wangen, Nasenlöcher, das Maul.' },
+  { id: 'beitel', name: 'Flacheisen', hint: 'Wisch drüber für eine glatte Fläche: Stirn, Wangen, Kiefer.' },
+  { id: 'mes', name: 'Messer', hint: 'Feine Linien: Falten, Lippen, Augenbrauen, Haare.' },
+  { id: 'rasp', name: 'Raspel', hint: 'Macht Beulen und Kanten weicher.' },
+  { id: 'verf', name: 'Farbe', hint: 'Bemal deine Larve. Was du danach wegschnitzt, ist wieder blankes Holz.' },
+  { id: 'deel', name: 'Teile', hint: 'Tipp auf die Larve, um Augen, Hörner, Zähne oder Rosshaar aufzusetzen.' },
+  { id: 'fell', name: 'Fell & Bart', hint: 'Wähl die Fellhaube und einen Bart. Der Bart wächst an dem Kinn, das du geschnitzt hast.' },
+];
+let tool = 'guts', mirror = true, rotLock = false, changed = false;
+$('#tools').innerHTML = TOOLS.map((t, i) => `<button data-t="${t.id}">${t.name}<kbd>${i + 1}</kbd></button>`).join('');
+const COLORS = [['Holz', null], ['Schwarz', 0x1c1714], ['Rot', 0xb3241c], ['Hellrot', 0xe23a22], ['Weiß', 0xefe7d6], ['Haut', 0xc99b7c], ['Ocker', 0xc98f2c], ['Braun', 0x5b3a22], ['Grün', 0x3e7a38], ['Giftgrün', 0x8fc23a], ['Gold', 0xd8ad3c], ['Grau', 0x8a847c]];
+let color = 0x1c1714;
+const PARTS = [
+  ['oog-amber', 'Schlitzauge'], ['oog-wit', 'Auge weiß'], ['oog-rood', 'Glasauge rot'], ['oog-groen', 'Auge grün'],
+  ['bok', 'Bockhorn'], ['ram', 'Widderhorn'], ['steenbok', 'Steinbockhorn'], ['kort', 'Kurzes Horn'],
+  ['hoektand', 'Eckzahn'], ['tand', 'Zahn'], ['haar', 'Rosshaar'], ['tong', 'Zunge'],
+];
+let part = 'oog-amber', partRot = 0, eraser = false;
+// Fellhaube (Farbe) und Bart; im Lauf gleich
+const FUR = [['rotbraun', 'Wie Da Rotbraune', null], ['schwarz', 'Schwarz', 0x1e1a18], ['dunkel', 'Dunkelbraun', 0x3a2a20], ['ziege', 'Ziegenbraun', 0x5a4330], ['grau', 'Grau', 0x6e6a66], ['weiss', 'Schafweiß', 0xd8d2c6]];
+const BEARDS = [['kein', 'Kein Bart'], ['ziege', 'Ziegenbart'], ['voll', 'Vollbart'], ['backen', 'Backenbart']];
+const BCOL = [['schwarz', 'Schwarz', 0x1d1916], ['grau', 'Grau', 0x8a8580], ['weiss', 'Weiß', 0xe6e0d4], ['rotbraun', 'Rotbraun', 0x6a3a22], ['ziege', 'Ziegenbraun', 0x5a4330]];
+let fell = { hood: 'rotbraun', bart: 'kein', bartFarbe: 'grau' };
+const hex = c => '#' + c.toString(16).padStart(6, '0');
+
+function renderSide() {
+  const s = $('#side');
+  if (tool === 'verf') {
+    s.style.display = 'block';
+    s.innerHTML = `<h2>Farbe</h2><div class="sw">${COLORS.map(([n, c], i) => `<button data-c="${i}" title="${n}" aria-label="${n}" class="${c === color ? 'on' : ''}" style="background:${c == null ? 'repeating-linear-gradient(90deg,#d9b98a 0 5px,#c29a68 5px 8px)' : '#' + c.toString(16).padStart(6, '0')}"></button>`).join('')}</div>`;
+  } else if (tool === 'deel') {
+    s.style.display = 'block';
+    s.innerHTML = `<h2>Teil</h2><div class="parts">${PARTS.map(([id, n]) => `<button data-p="${id}" class="${id === part && !eraser ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--dim);margin-bottom:10px">Drehen <input id="prot" type="range" min="-90" max="90" step="5" value="${partRot}"></label>
+      <button id="erase" class="${eraser ? 'on' : ''}" style="width:100%">Teil abnehmen</button>`;
+  } else if (tool === 'fell') {
+    s.style.display = 'block';
+    s.innerHTML = `<h2>Fellhaube</h2><div class="sw fur">${FUR.map(([k, n, c]) => `<button data-fh="${k}" title="${n}" aria-label="${n}" class="${fell.hood === k ? 'on' : ''}" style="background:${c == null ? '#6a3a22' : hex(c)}">${c == null ? '<small>Da Rotbr.</small>' : ''}</button>`).join('')}</div>
+      <h2 style="margin-top:14px">Bart</h2><div class="parts">${BEARDS.map(([k, n]) => `<button data-bs="${k}" class="${fell.bart === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <h2>Bartfarbe</h2><div class="sw">${BCOL.map(([k, n, c]) => `<button data-bf="${k}" title="${n}" aria-label="${n}" class="${fell.bartFarbe === k ? 'on' : ''}" style="background:${hex(c)}"></button>`).join('')}</div>`;
+  } else s.style.display = 'none';
+}
+function setTool(t) {
+  tool = t; eraser = false;
+  document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('#hint').textContent = TOOLS.find(x => x.id === t).hint;
+  renderSide(); cursor.visible = cursor2.visible = false;
+}
+$('#tools').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTool(b.dataset.t); });
+$('#side').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.c != null) { color = COLORS[+b.dataset.c][1]; renderSide(); }
+  else if (b.dataset.p) { part = b.dataset.p; eraser = false; renderSide(); }
+  else if (b.id === 'erase') { eraser = !eraser; renderSide(); }
+  else if (b.dataset.fh) { fell.hood = b.dataset.fh; changed = true; renderSide(); paintHood(); }
+  else if (b.dataset.bs) { fell.bart = b.dataset.bs; changed = true; renderSide(); buildBeard(); }
+  else if (b.dataset.bf) { fell.bartFarbe = b.dataset.bf; changed = true; renderSide(); buildBeard(); }
+});
+$('#side').addEventListener('input', e => { if (e.target.id === 'prot') partRot = +e.target.value; });
+const setMirror = v => { mirror = v; $('#mir').classList.toggle('on', v); };
+$('#mir').onclick = () => setMirror(!mirror);
+$('#rot').onclick = () => { rotLock = !rotLock; $('#rot').classList.toggle('on', rotLock); };
+$('#new').onclick = () => { $('#ask').style.display = 'grid'; };
+$('#ask').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('#ask').style.display = 'none';
+  if (b.dataset.s) newBlock(b.dataset.s);
+});
+const size = () => +$('#size').value, depth = () => +$('#depth').value;
+
+function newBlock(shape) {
+  block.fill(SHAPES[shape]);
+  for (const o of [...parts.children]) disposeObj(o);
+  remesh(); changed = false;
+  fell = { hood: 'rotbraun', bart: 'kein', bartFarbe: 'grau' }; paintHood(); buildBeard(); renderSide();
+}
+function disposeObj(o) { parts.remove(o); o.traverse(c => { if (c.isMesh && !c.userData.shared) c.geometry.dispose(); }); }
+
+// ---- aanwijzen ----
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pickRay(x, y) {
+  ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, cam);
+  return ray.ray;
+}
+function pick(x, y, old) {
+  const r = pickRay(x, y);
+  const o = [r.origin.x + C.x, r.origin.y + C.y, r.origin.z + C.z], d = [r.direction.x, r.direction.y, r.direction.z];
+  return block.raymarch(o, d, old);
+}
+const mp = p => [2 * block.cx - p[0], p[1], p[2]]; // spiegel in voxels
+const mn = n => [-n[0], n[1], n[2]];
+const add = (a, b, s) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
+const nearMid = p => Math.abs(p[0] - block.cx) < 1.5;
+
+// cursor-ringen
+const ringGeo = new THREE.TorusGeometry(1, 0.06, 6, 40);
+const ringMat = new THREE.MeshBasicMaterial({ color: 0xe8a33c, transparent: true, opacity: 0.85, depthTest: false });
+const cursor = new THREE.Mesh(ringGeo, ringMat), cursor2 = new THREE.Mesh(ringGeo, ringMat);
+cursor.renderOrder = cursor2.renderOrder = 9; scene.add(cursor, cursor2);
+cursor.visible = cursor2.visible = false;
+const zAxis = new THREE.Vector3(0, 0, 1);
+function showCursor(c, p, n, r) {
+  c.position.set(p[0] - C.x, p[1] - C.y, p[2] - C.z);
+  c.quaternion.setFromUnitVectors(zAxis, new THREE.Vector3(n[0], n[1], n[2]));
+  c.scale.setScalar(r); c.visible = true;
+}
+
+// ---- snijden ----
+let stroke = null;
+function applyAt(p, n, first) {
+  const r = size(), dp = depth();
+  const one = (p, n, prev, s0, n0) => {
+    if (tool === 'guts') block.sphere(add(p, n, r * (1 - 1.6 * dp)), r);
+    else if (tool === 'mes') {
+      const rk = Math.max(1.1, r * 0.28), c = add(p, n, -rk * (0.2 + dp * 1.6));
+      block.capsule(prev || c, c, rk); return c;
+    }
+    else if (tool === 'beitel') block.chisel(p, add(s0, n0, -dp * r * 0.6), n0, r, r * 2.5);
+    else if (tool === 'rasp') block.rasp(p, r * 1.1, 0.35 + dp * 0.6);
+    else if (tool === 'verf') block.paint(p, r * 0.8, color);
+  };
+  changed = true;
+  stroke.prevA = one(p, n, first ? null : stroke.prevA, stroke.s0, stroke.n0);
+  if (mirror && !(nearMid(p) && tool !== 'mes')) stroke.prevB = one(mp(p), mn(n), first ? null : stroke.prevB, mp(stroke.s0), mn(stroke.n0));
+}
+function strokeTo(h) {
+  const r = size(), step = tool === 'mes' ? Math.max(0.8, r * 0.18) : Math.max(0.8, r * 0.35);
+  const a = stroke.last, d = Math.hypot(h.p[0] - a[0], h.p[1] - a[1], h.p[2] - a[2]);
+  if (d < step) return;
+  const k = Math.ceil(d / step);
+  for (let i = 1; i <= k; i++) {
+    const t = i / k, p = [a[0] + (h.p[0] - a[0]) * t, a[1] + (h.p[1] - a[1]) * t, a[2] + (h.p[2] - a[2]) * t];
+    applyAt(p, h.n, false);
+  }
+  stroke.last = h.p;
+}
+
+// ---- zaag ----
+let saw = null;
+const sawl = $('#sawl');
+function sawCut(a, b) {
+  if (Math.hypot(b.x - a.x, b.y - a.y) < 20) return;
+  const ra = pickRay(a.x, a.y).direction.clone(), rb = pickRay(b.x, b.y).direction.clone();
+  const n = new THREE.Vector3().crossVectors(ra, rb).normalize();
+  const o = [cam.position.x + C.x, cam.position.y + C.y, cam.position.z + C.z], nv = [n.x, n.y, n.z];
+  const [s1, s2] = block.countSides(o, nv);
+  if (!s1 || !s2) { flash('Die Säge hat das Holz nicht getroffen.'); return; }
+  const side = s1 < s2 ? 1 : -1;
+  block.plane(o, nv, side); changed = true;
+  if (mirror) {
+    const o2 = mp(o), n2 = mn(nv);
+    if (Math.abs(n2[0] * nv[0] + n2[1] * nv[1] + n2[2] * nv[2]) < 0.995 || Math.abs((o2[0] - o[0]) * nv[0]) > 2) block.plane(o2, n2, side);
+  }
+  flash('Ratsch. Ein Stück Holz fällt auf die Bank.');
+}
+let flashT = 0;
+function flash(t) { $('#hint').textContent = t; clearTimeout(flashT); flashT = setTimeout(() => { $('#hint').textContent = TOOLS.find(x => x.id === tool).hint; }, 2600); }
+
+// ---- onderdelen ----
+const up = new THREE.Vector3(0, 1, 0), wx = new THREE.Vector3(1, 0, 0);
+function tubeGeo(pts, radius, segs, rad, colA, colB) {
+  const curve = new THREE.CatmullRomCurve3(pts), fr = curve.computeFrenetFrames(segs, false);
+  const pos = [], nor = [], col = [], ind = [];
+  const P = new THREE.Vector3(), d = new THREE.Vector3(), ca = new THREE.Color(colA), cb = new THREE.Color(colB), cc = new THREE.Color();
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs; curve.getPointAt(t, P); const r = radius(t);
+    cc.copy(ca).lerp(cb, Math.pow(t, 1.3));
+    for (let j = 0; j <= rad; j++) {
+      const a = j / rad * Math.PI * 2;
+      d.copy(fr.normals[i]).multiplyScalar(Math.cos(a)).addScaledVector(fr.binormals[i], Math.sin(a));
+      pos.push(P.x + d.x * r, P.y + d.y * r, P.z + d.z * r); nor.push(d.x, d.y, d.z); col.push(cc.r, cc.g, cc.b);
+    }
+  }
+  for (let i = 0; i < segs; i++) for (let j = 0; j < rad; j++) {
+    const a = i * (rad + 1) + j, b = a + rad + 1;
+    ind.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(ind); return g;
+}
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const hornMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.05, side: THREE.DoubleSide });
+function hornGeo(type) {
+  const pts = [], N = 24;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    if (type === 'bok') pts.push(V3(7 * t, 62 * t - 8 * t * t, -30 * t * t));
+    else if (type === 'steenbok') pts.push(V3(8 * t, 80 * t - 18 * t * t, -48 * Math.pow(t, 1.5)));
+    else if (type === 'kort') pts.push(V3(3 * t, 26 * t, -4 * t));
+    else { const th = t * Math.PI * 1.7, R = 24 * (1 - 0.42 * t); pts.push(V3(20 * t, R * Math.sin(th), -(R - R * Math.cos(th)) * 0.9)); }
+  }
+  if (type === 'bok') return tubeGeo(pts, t => (7 * Math.pow(1 - t, 0.8) + 0.5) * (1 + (t < 0.8 ? 0.07 * Math.sin(t * 70) : 0)), 60, 14, 0x2a221c, 0x8a7a64);
+  if (type === 'steenbok') return tubeGeo(pts, t => (7.5 * (1 - t) + 0.8) * (1 + 0.16 * Math.max(0, Math.sin(t * 46))), 80, 14, 0x3a2c1e, 0x9a8466);
+  if (type === 'kort') return tubeGeo(pts, t => 5.5 * (1 - t) + 0.6, 20, 12, 0x241c16, 0x6a5a48);
+  return tubeGeo(pts, t => (9 * (1 - 0.65 * t) + 0.8) * (1 + 0.1 * Math.sin(t * 110)), 110, 16, 0xa89a82, 0xe6dccb);
+}
+function hairGeo(down) {
+  const all = [];
+  for (let k = 0; k < 26; k++) {
+    const a = Math.random() * Math.PI * 2, rr = Math.random() * 6, L = 30 + Math.random() * 40;
+    const b = V3(Math.cos(a) * rr, 0, Math.sin(a) * rr), pts = [];
+    for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push(b.clone().addScaledVector(up, 6 * t).addScaledVector(down, L * t * t).add(V3(Math.sin(k + t * 3) * 3 * t, 0, Math.cos(k * 1.7 + t * 2) * 3 * t))); }
+    all.push(tubeGeo(pts, t => 1.1 * (1 - t) + 0.3, 12, 5, 0x1d1714, 0x3b322b));
+  }
+  return merge(all);
+}
+function merge(gs) {
+  const pos = [], nor = [], col = [], ind = []; let off = 0;
+  for (const g of gs) {
+    const p = g.attributes.position.array, n = g.attributes.normal.array, c = g.attributes.color.array, ix = g.index.array;
+    pos.push(...p); nor.push(...n); col.push(...c); for (const i of ix) ind.push(i + off); off += p.length / 3; g.dispose();
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(ind); return g;
+}
+const sphereGeo = new THREE.SphereGeometry(1, 28, 18);
+const eyeCols = { 'oog-amber': [0xd98a1a, 0x5a2a00, 'slit'], 'oog-wit': [0xf2ede2, 0x111111, 'round'], 'oog-rood': [0xc0181a, 0x220000, 'round'], 'oog-groen': [0x7fc23a, 0x0d1a05, 'slit'] };
+function makePart(type, s, localDown) {
+  const g = new THREE.Group();
+  if (type.startsWith('oog')) {
+    const [c, pc, kind] = eyeCols[type];
+    const ball = new THREE.Mesh(sphereGeo, new THREE.MeshStandardMaterial({ color: c, roughness: 0.15, metalness: 0.1, emissive: c, emissiveIntensity: 0.12 }));
+    ball.userData.shared = true; ball.scale.setScalar(4.5 * s); ball.position.y = -1.2 * s;
+    const pu = new THREE.Mesh(sphereGeo, new THREE.MeshStandardMaterial({ color: pc, roughness: 0.2 }));
+    pu.userData.shared = true;
+    pu.scale.set(kind === 'slit' ? 0.7 * s : 1.8 * s, 0.6 * s, kind === 'slit' ? 3.2 * s : 1.8 * s);
+    pu.position.y = 3.0 * s;
+    g.add(ball, pu);
+  } else if (['bok', 'ram', 'steenbok', 'kort'].includes(type)) {
+    const m = new THREE.Mesh(hornGeo(type), hornMat); m.scale.setScalar(s); m.position.y = -4 * s; g.add(m);
+  } else if (type === 'hoektand' || type === 'tand') {
+    const geo = type === 'hoektand' ? new THREE.ConeGeometry(2.2, 14, 12) : new THREE.CapsuleGeometry(2.2, 3.5, 4, 10);
+    geo.translate(0, type === 'hoektand' ? 5 : 2.5, 0);
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xeee3c8, roughness: 0.35 })); m.scale.setScalar(s); g.add(m);
+  } else if (type === 'haar') {
+    const m = new THREE.Mesh(hairGeo(localDown), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 })); m.scale.setScalar(s); g.add(m);
+  } else if (type === 'tong') {
+    const pts = []; for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push(V3(0, 4 + 22 * t, 0).addScaledVector(localDown, 26 * t * t)); }
+    const m = new THREE.Mesh(tubeGeo(pts, t => 5 * (1 - t * 0.6), 20, 12, 0x9b2230, 0xd0485a), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4 }));
+    m.scale.set(s * 1.3, s, s * 0.55); g.add(m);
+  }
+  return g;
+}
+const isHorn = t => ['bok', 'ram', 'steenbok', 'kort'].includes(t);
+function placePart(h) {
+  const s = size() / 7;
+  let p = h.p, n = h.n, left = p[0] < block.cx;
+  if (left) { p = mp(p); n = mn(n); }
+  const N = V3(n[0], n[1], n[2]);
+  let Y;
+  if (isHorn(part)) Y = N.clone().multiplyScalar(0.6).add(up).normalize();
+  else if (part === 'hoektand' || part === 'tand') Y = up.clone().negate().addScaledVector(N, 0.35).normalize();
+  else Y = N.clone();
+  let X = wx.clone().addScaledVector(Y, -Y.dot(wx));
+  if (X.lengthSq() < 1e-3) X.set(0, 0, 1);
+  X.normalize();
+  const Z = new THREE.Vector3().crossVectors(X, Y);
+  const basis = new THREE.Matrix4().makeBasis(X, Y, Z).multiply(new THREE.Matrix4().makeRotationY(partRot * Math.PI / 180));
+  const inv = basis.clone().invert(), localDown = V3(0, -1, 0).applyMatrix4(inv).normalize();
+  const sink = part.startsWith('oog') ? 0 : (isHorn(part) ? 2 : 1);
+  const pw = V3(p[0] - C.x, p[1] - C.y, p[2] - C.z).addScaledVector(N, -sink * s);
+  const M = new THREE.Matrix4().makeTranslation(pw.x, pw.y, pw.z).multiply(basis);
+  const S = new THREE.Matrix4().makeScale(-1, 1, 1);
+  const mk = mat => { const o = makePart(part, s, localDown); o.matrixAutoUpdate = false; o.matrix.copy(mat); parts.add(o); };
+  changed = true;
+  mk(left ? S.clone().multiply(M) : M);
+  if (mirror && Math.abs(pw.x) > 1.5) mk(left ? M : S.clone().multiply(M));
+}
+function erasePart(x, y) {
+  pickRay(x, y);
+  const hit = ray.intersectObject(parts, true)[0];
+  if (!hit) return false;
+  let o = hit.object; while (o.parent !== parts) o = o.parent;
+  disposeObj(o); changed = true; return true;
+}
+
+// ---- invoer ----
+const ptrs = new Map();
+let mode = null, last = null, pinch = 0;
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) { endStroke(); saw = null; sawl.setAttribute('visibility', 'hidden'); mode = 'pinch'; const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); last = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; return; }
+  if (ptrs.size > 2) return;
+  last = { x: e.clientX, y: e.clientY };
+  if (e.button === 2 || e.button === 1 || rotLock) { mode = e.button === 1 || e.shiftKey ? 'pan' : 'orbit'; return; }
+  if (tool === 'zaag') { mode = 'saw'; saw = { a: { ...last }, b: { ...last } }; return; }
+  if (tool === 'fell') { mode = 'orbit'; return; }
+  if (tool === 'deel') {
+    if (eraser) { if (!erasePart(e.clientX, e.clientY)) mode = 'orbit'; return; }
+    const h = pick(e.clientX, e.clientY);
+    if (h) { placePart(h); mode = null; } else mode = 'orbit';
+    return;
+  }
+  const h = pick(e.clientX, e.clientY);
+  if (!h) { mode = 'orbit'; return; }
+  mode = 'stroke'; block.begin();
+  stroke = { s0: h.p, n0: h.n, last: h.p, prevA: null, prevB: null };
+  applyAt(h.p, h.n, true);
+});
+cv.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId);
+  if (p) { p.x = e.clientX; p.y = e.clientY; }
+  if (mode === 'pinch' && ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    orbit.r *= pinch / d; pinch = d;
+    orbit.th -= (c.x - last.x) * 0.006; orbit.ph -= (c.y - last.y) * 0.006; last = c; return;
+  }
+  if (mode === 'orbit') { orbit.th -= (e.clientX - last.x) * 0.008; orbit.ph -= (e.clientY - last.y) * 0.008; last = { x: e.clientX, y: e.clientY }; return; }
+  if (mode === 'pan') { orbit.ty += (e.clientY - last.y) * orbit.r * 0.0015; last = { x: e.clientX, y: e.clientY }; return; }
+  if (mode === 'saw') {
+    saw.b = { x: e.clientX, y: e.clientY };
+    sawl.setAttribute('x1', saw.a.x); sawl.setAttribute('y1', saw.a.y); sawl.setAttribute('x2', saw.b.x); sawl.setAttribute('y2', saw.b.y);
+    sawl.setAttribute('visibility', 'visible'); return;
+  }
+  if (mode === 'stroke') { const h = pick(e.clientX, e.clientY, true); if (h) { strokeTo(h); hover(h); } return; }
+  if (!mode && e.pointerType !== 'touch') hover(tool === 'zaag' ? null : pick(e.clientX, e.clientY));
+});
+function hover(h) {
+  if (!h || tool === 'zaag' || tool === 'fell' || (tool === 'deel' && eraser)) { cursor.visible = cursor2.visible = false; return; }
+  const r = tool === 'deel' ? 4 * size() / 7 : tool === 'mes' ? Math.max(1.1, size() * 0.28) : size();
+  showCursor(cursor, h.p, h.n, r);
+  if (mirror && !nearMid(h.p)) showCursor(cursor2, mp(h.p), mn(h.n), r); else cursor2.visible = false;
+}
+let beardT = 0;
+function endStroke() { if (mode === 'stroke') { block.end(); stroke = null; if (fell.bart !== 'kein') { clearTimeout(beardT); beardT = setTimeout(() => { remesh(); buildBeard(); }, 60); } } }
+const up_ = e => {
+  ptrs.delete(e.pointerId);
+  if (mode === 'saw' && saw) { sawl.setAttribute('visibility', 'hidden'); sawCut(saw.a, saw.b); saw = null; if (fell.bart !== 'kein') { remesh(); buildBeard(); } }
+  endStroke();
+  if (ptrs.size === 0) mode = null;
+  else if (mode === 'pinch') { mode = 'orbit'; const q = [...ptrs.values()][0]; last = { ...q }; }
+};
+cv.addEventListener('pointerup', up_); cv.addEventListener('pointercancel', up_);
+cv.addEventListener('pointerleave', () => { if (!mode) cursor.visible = cursor2.visible = false; });
+cv.addEventListener('wheel', e => { e.preventDefault(); orbit.r *= Math.pow(1.0012, e.deltaY); }, { passive: false });
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || $('#save').style.display === 'grid') return;
+  const i = +e.key; if (i >= 1 && i <= TOOLS.length) setTool(TOOLS[i - 1].id);
+  if (e.key === 'm' || e.key === 'M') setMirror(!mirror);
+  if (e.key === '[') { $('#size').value = size() - 1; } if (e.key === ']') { $('#size').value = size() + 1; }
+});
+
+// ---- fertige Larven: in IndexedDB, für den Lauf ----
+// Maße für den Lauf: Larve vor dem Kopf des Krampus-Modells (Meter, Modell schaut nach +z)
+const K = 0.0036, OFF = [0, 1.66, -0.02];
+const g22 = c => Math.round(255 * Math.pow(Math.max(0, Math.min(1, c)), 1 / 2.2));
+function bake(blk, mul) {
+  const pos = [], nrm = [], col = [], idx = [];
+  for (let z = 0; z < blk.ncz; z++) for (let y = 0; y < blk.ncy; y++) for (let x = 0; x < blk.ncx; x++) {
+    const m = blk.meshChunk(x, y, z); if (!m.ind.length) continue;
+    const b = pos.length / 3;
+    for (let i = 0; i < m.pos.length; i += 3) {
+      pos.push((m.pos[i] * mul - C.x) * K + OFF[0], (m.pos[i + 1] * mul - C.y) * K + OFF[1], (m.pos[i + 2] * mul - C.z) * K + OFF[2]);
+      nrm.push(Math.round(m.nor[i] * 127), Math.round(m.nor[i + 1] * 127), Math.round(m.nor[i + 2] * 127));
+      col.push(g22(m.col[i]), g22(m.col[i + 1]), g22(m.col[i + 2]));
+    }
+    for (const i of m.ind) idx.push(i + b);
+  }
+  parts.updateMatrixWorld(true); beard.updateMatrixWorld(true);
+  const v = new THREE.Vector3(), nm = new THREE.Matrix3(), cc = new THREE.Color();
+  for (const grp of [parts, beard]) grp.traverse(o => {
+    if (!o.isMesh) return;
+    const g = o.geometry, pa = g.attributes.position, na = g.attributes.normal, ca = g.attributes.color;
+    const mc = o.material.color || new THREE.Color(1, 1, 1);
+    nm.getNormalMatrix(o.matrixWorld);
+    const flip = o.matrixWorld.determinant() < 0, b = pos.length / 3;
+    for (let i = 0; i < pa.count; i++) {
+      v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
+      pos.push(v.x * K + OFF[0], v.y * K + OFF[1], v.z * K + OFF[2]);
+      v.fromBufferAttribute(na, i).applyMatrix3(nm).normalize();
+      nrm.push(Math.round(v.x * 127), Math.round(v.y * 127), Math.round(v.z * 127));
+      cc.copy(mc); if (ca) cc.multiply(new THREE.Color(ca.getX(i), ca.getY(i), ca.getZ(i)));
+      col.push(g22(cc.r), g22(cc.g), g22(cc.b));
+    }
+    const ix = g.index ? g.index.array : [...Array(pa.count).keys()];
+    for (let i = 0; i < ix.length; i += 3) {
+      if (flip) idx.push(ix[i] + b, ix[i + 2] + b, ix[i + 1] + b); else idx.push(ix[i] + b, ix[i + 1] + b, ix[i + 2] + b);
+    }
+  });
+  return { pos: new Float32Array(pos), nrm: new Int8Array(nrm), col: new Uint8Array(col), idx: new Uint32Array(idx) };
+}
+function thumb() {
+  const keep = { ...orbit }; Object.assign(orbit, { th: 0.32, ph: 1.4, r: 300, ty: 8 });
+  cursor.visible = cursor2.visible = false; placeCam(); ren.render(scene, cam);
+  const w = cv.width, h = cv.height, sq = Math.min(w, h) * 0.5, t = document.createElement('canvas');
+  t.width = t.height = 168;
+  t.getContext('2d').drawImage(cv, (w - sq) / 2, (h - sq) / 2 - sq * 0.12, sq, sq, 0, 0, 168, 168);
+  Object.assign(orbit, keep);
+  return t.toDataURL('image/jpeg', 0.85);
+}
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('krampus-larven', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('larven', { keyPath: 'id' });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+const tx = (mode, fn) => idb().then(db => new Promise((res, rej) => {
+  const t = db.transaction('larven', mode), q = fn(t.objectStore('larven'));
+  t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error);
+}));
+let larven = [];
+function listLarven() {
+  return tx('readonly', st => st.getAll()).then(all => {
+    larven = (all || []).sort((a, b) => a.made - b.made);
+    $('#slist').innerHTML = larven.length ? larven.map(l => `<li><img src="${l.thumb}" alt=""><span></span><button type="button" data-del="${l.id}">Wegwerfen</button></li>`).join('')
+      : '<li><span>Noch keine. Deine erste fertige Larve erscheint hier.</span></li>';
+    $('#slist').querySelectorAll('li span').forEach((sp, i) => { if (larven[i]) sp.textContent = larven[i].name; });
+  }).catch(() => { $('#slist').innerHTML = '<li><span>Dieser Browser kann hier nichts speichern.</span></li>'; });
+}
+function openSave() {
+  $('#save').style.display = 'grid'; $('#smsg').textContent = '';
+  $('#sname').value = 'Meine Larve ' + (larven.length + 1);
+  listLarven().then(() => { if (!$('#sname').dataset.touched) $('#sname').value = 'Meine Larve ' + (larven.length + 1); });
+  $('#sname').focus(); $('#sname').select();
+}
+$('#sname').addEventListener('input', () => { $('#sname').dataset.touched = '1'; });
+$('#done').onclick = openSave;
+$('#sclose').onclick = () => { $('#save').style.display = 'none'; };
+let afterSave = null;
+$('#sform').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = ($('#sname').value.trim() || 'Meine Larve').slice(0, 28);
+  $('#smsg').textContent = 'Wird gespeichert …';
+  setTimeout(() => {
+    let rec;
+    try {
+      remesh();
+      rec = { id: 'l' + Date.now().toString(36), name, made: Date.now(), thumb: thumb(), full: bake(block, 1), lod: bake(block.half(), 2), fell: { ...fell } };
+    } catch (err) { $('#smsg').textContent = 'Das hat nicht geklappt: ' + err.message; return; }
+    tx('readwrite', st => st.put(rec)).then(() => {
+      changed = false; delete $('#sname').dataset.touched;
+      $('#smsg').textContent = '„' + name + '“ hängt jetzt in der Werkstatt. Im Lauf kannst du sie für deine Pass wählen.';
+      try { localStorage.setItem('krampus-maske', 'eigen-' + rec.id); } catch (e) {}
+      listLarven();
+      if (afterSave) { const f = afterSave; afterSave = null; f(); }
+    }).catch(err => { $('#smsg').textContent = 'Speichern ging nicht (' + (err && err.name || 'Fehler') + '). Vielleicht ist der Speicher voll oder gesperrt.'; });
+  }, 30);
+});
+$('#slist').addEventListener('click', e => {
+  const b = e.target.closest('button[data-del]'); if (!b) return;
+  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Wirklich?'; return; }
+  tx('readwrite', st => st.delete(b.dataset.del)).then(() => {
+    try { if (localStorage.getItem('krampus-maske') === 'eigen-' + b.dataset.del) localStorage.removeItem('krampus-maske'); } catch (e) {}
+    listLarven();
+  });
+});
+$('#toLauf').addEventListener('click', e => { if (changed) { e.preventDefault(); $('#leave').style.display = 'grid'; } });
+$('#lno').onclick = () => { $('#leave').style.display = 'none'; };
+$('#lgo').onclick = () => { changed = false; location.href = 'index.html'; };
+$('#lsave').onclick = () => { $('#leave').style.display = 'none'; afterSave = () => { location.href = 'index.html'; }; openSave(); };
+listLarven();
+
+// ---- Fellhaube: hinterer Teil von Da Rotbraune (maske-v3e-lod.js), umgefärbt ----
+const hood = new THREE.Group(); scene.add(hood);
+let hoodSrc = null;
+function parseMaskFile(txt) {
+  const bs = atob(txt.slice(txt.indexOf('"') + 1, txt.lastIndexOf('"'))), u8 = new Uint8Array(bs.length);
+  for (let i = 0; i < bs.length; i++) u8[i] = bs.charCodeAt(i);
+  const buf = u8.buffer, hl = new DataView(buf).getUint32(4, true);
+  const H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl))), base = 8 + hl, o = H.main;
+  return { pos: new Float32Array(buf, base + o.pos, o.v * 3), nrm: new Int8Array(buf, base + o.nrm, o.v * 3), col: new Uint8Array(buf, base + o.col, o.v * 3), idx: new Uint32Array(buf, base + o.idx, o.t * 3) };
+}
+// gleiche Auswahl wie im Lauf (game.js hoodFor); in der Werkstatt ohne den Kragen unterm Kinn
+const inHood = (p, v) => p[v * 3 + 1] < 1.88 && p[v * 3 + 2] < -0.06 && p[v * 3 + 1] >= 1.3;
+function furColors(col, keep, key) {
+  const f = FUR.find(x => x[0] === key), c = f && f[2];
+  if (c == null) return col;
+  let sum = 0, n = 0;
+  for (const v of keep) { sum += col[v * 3] + col[v * 3 + 1] + col[v * 3 + 2]; n += 3; }
+  const avg = sum / Math.max(1, n) || 1, out = new Uint8Array(col.length), br = [(c >> 16) & 255, (c >> 8) & 255, c & 255];
+  for (let v = 0; v < col.length / 3; v++) {
+    const l = (col[v * 3] + col[v * 3 + 1] + col[v * 3 + 2]) / 3 / avg;
+    for (let a = 0; a < 3; a++) out[v * 3 + a] = Math.min(255, Math.round(br[a] * l));
+  }
+  return out;
+}
+fetch('maske-v3e-lod.js').then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => {
+  const m = parseMaskFile(t), keepIdx = [], used = new Set();
+  for (let i = 0; i < m.idx.length; i += 3) {
+    const a = m.idx[i], b = m.idx[i + 1], c = m.idx[i + 2];
+    if (inHood(m.pos, a) && inHood(m.pos, b) && inHood(m.pos, c)) { keepIdx.push(a, b, c); used.add(a); used.add(b); used.add(c); }
+  }
+  const pos = new Float32Array(m.pos.length);
+  for (let i = 0; i < m.pos.length; i += 3) { pos[i] = (m.pos[i] - OFF[0]) / K; pos[i + 1] = (m.pos[i + 1] - OFF[1]) / K; pos[i + 2] = (m.pos[i + 2] - OFF[2]) / K; }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(m.nrm, 3, true));
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(m.col.length), 3));
+  g.setIndex(keepIdx);
+  hoodSrc = { g, col: m.col, used: [...used] };
+  hood.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide })));
+  paintHood();
+}).catch(() => {});
+function paintHood() {
+  if (!hoodSrc) return;
+  const c = furColors(hoodSrc.col, hoodSrc.used, fell.hood), a = hoodSrc.g.attributes.color;
+  for (let i = 0; i < c.length; i++) a.array[i] = Math.pow(c[i] / 255, 2.2);
+  a.needsUpdate = true;
+}
+
+// ---- Bart: Strähnen wachsen am geschnitzten Kinn ----
+const beard = new THREE.Group(); scene.add(beard);
+const beardMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide });
+function buildBeard() {
+  for (const o of [...beard.children]) { beard.remove(o); o.geometry.dispose(); }
+  if (fell.bart === 'kein') return;
+  const col = BCOL.find(x => x[0] === fell.bartFarbe)[2], dark = new THREE.Color(col).multiplyScalar(0.75).getHex();
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // [Strähnen, x-Bereich, y von, y bis, Länge min, max, Dicke]
+  const S = { ziege: [110, 12, -58, -38, 50, 85, 1.7], voll: [320, 40, -58, -22, 30, 58, 1.5], backen: [170, 42, -46, 0, 22, 40, 1.4] }[fell.bart];
+  const [N, xr, y0, y1, L0, L1, th] = S, gs = [];
+  for (let k = 0; k < N; k++) {
+    let x = (rnd() * 2 - 1) * xr, y = y0 + rnd() * (y1 - y0);
+    if (fell.bart === 'voll' && y > -50 + 28 * Math.pow(Math.abs(x) / xr, 1.5)) continue; // Kinn und Kiefer, an den Seiten höher
+    if (fell.bart === 'backen' && Math.abs(x) < 24) x = Math.sign(x || 1) * (24 + rnd() * 18);
+    const h = block.raymarch([x + C.x, y + C.y, block.nz - 2], [0, 0, -1]);
+    if (!h) continue;
+    const n = new THREE.Vector3(h.n[0], h.n[1], h.n[2]), root = new THREE.Vector3(h.p[0] - C.x, h.p[1] - C.y, h.p[2] - C.z).addScaledVector(n, -0.8);
+    const L = L0 + rnd() * (L1 - L0), side = x / xr, ph = rnd() * 6.28, wav = 1.5 + rnd() * 2, pts = [];
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10;
+      pts.push(root.clone().addScaledVector(n, 6 * Math.pow(t, 0.6)).add(new THREE.Vector3(
+        side * L * 0.28 * t + Math.sin(t * 7 + ph) * wav * t,
+        -L * Math.pow(t, 1.5),
+        5 * Math.sin(Math.PI * t) + Math.cos(t * 6 + ph) * wav * 0.6 * t)));
+    }
+    gs.push(tubeGeo(pts, t => th * Math.pow(1 - t, 0.7) + 0.25, 12, 5, dark, col));
+  }
+  if (gs.length) beard.add(new THREE.Mesh(merge(gs), beardMat));
+}
+
+function loop() { remesh(); placeCam(); ren.render(scene, cam); requestAnimationFrame(loop); }
+resize(); setTool('guts');
+block.fill(SHAPES.rohling); remesh();
+$('#load').remove();
+loop();
+}
+</script>
+</body>
+</html>

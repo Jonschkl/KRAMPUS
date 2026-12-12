@@ -7,141 +7,454 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Krampuslauf">
-<meta name="theme-color" content="#0c1311">
+<meta name="theme-color" content="#080707">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>Krampuslauf Testversion</title>
-<meta name="claude:search" content="Eine graue 3D-Testversion eines Krampuslaufs, die im Browser läuft. Du gehst als Krampus mit WASD und Shift durch eine schmale, kurvige Bergstraße mit Haarnadelkurve zwischen Absperrgittern und dichtem Publikum, hinter einem alten Traktor mit Holzgerüst her, und erschreckst das Publikum, ohne es zu übertreiben. Nächtliche Schneestimmung mit animierten Krampussen mit Holzmaske, Fell, Glocke und Rute, mit Laternen, Fackeln, bengalischem Feuer, Rauch und Publikum, das schreit, lacht und weint; ein Third-Person-Prototyp.">
+<title>Krampuslauf Playtest</title>
+<meta name="claude:search" content="Ein grauer 3D-Playtest eines Krampuslaufs, der im Browser läuft. Du gehst als Krampus mit WASD und Shift durch eine schmale, kurvige Bergstraße mit Haarnadelkurve zwischen Absperrgittern und dichtem Publikum, hinter einem alten Traktor mit Holzgerüst her, und erschreckst das Publikum, ohne es zu übertreiben. Nächtliche Schneestimmung mit animierten Krampussen mit Holzmaske (auch Schiachperchten-Larven mit Klappkiefer), Fell in wählbarer Farbe, Glocken oder Perchten-Rollen und Rute, mit Laternen, Fackeln, bengalischem Feuer, Rauch und Publikum, das schreit, lacht und weint; ein Third-Person-Playtest. Die Oberfläche ist im Dark-Fantasy-Stil: eiserne Rahmen mit Hörnern, Blutrot und Gold, gotische Schrift.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Vollkorn:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
 <style>
 /* VOICE: rauw, nachtelijk, speels-eng
-   IDEA: een Krampuslauf op een besneeuwde dorpsavond, gezien als grijze testbaan
-   PICTURE: de 3D-baan zelf vult het hele scherm
-   COLOUR and TYPE: nachtgroen-zwart, sneeuwwit, gloedrood; Grenze Gotisch + Source Sans 3
-   LAYOUT: volledig speelveld, HUD in de hoeken, overlays gecentreerd */
-:root{color-scheme:dark;--bg:#0c1311;--ink:#eef1ee;--ember:#d2482c;--snow:#dfe6e3;--mut:#a7b6b0}
+   IDEA: een Krampuslauf op een besneeuwde dorpsavond; de UI is gesmeed ijzer, bloedrood laken en goud
+   PICTURE: de 3D-baan vult het scherm; menu's als banier met gehoornd embleem
+   COLOUR and TYPE: nachtzwart, leisteen-blauw, bloedrood, goud; Grenze Gotisch + Vollkorn
+   LAYOUT: HUD in de hoeken, startmenu = banier links + keuzepaneel rechts */
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%}
+html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font:16px/1.5 var(--f-ui);overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-boy" viewBox="0 0 24 24"><circle cx="15" cy="3.6" r="2.4"/><path d="M13.6 7.2l-4.4 1.6-2.6 4.1 1.7 1 2.1-3.1 1.5-.5-2.2 5.4-4.4 3.6 1.3 1.5 4.7-3.8 2.2 2.4V23h2.1v-6.3l-2.5-3 1-3.3 1.6 2.4h3.6v-2h-2.6z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1.5L23.5 21.5H.5zM10.8 9h2.4l-.4 6.5h-1.6zM10.8 17h2.4v2.4h-2.4z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 5h18v2.6H3zM3 10.7h18v2.6H3zM3 16.4h18V19H3z"/></symbol>
+  <symbol id="i-jump" viewBox="0 0 24 24"><path d="M12 2.5l8.5 8.3-1.9 1.9L12 6.3l-6.6 6.4-1.9-1.9zM12 10.5l8.5 8.3-1.9 1.9-6.6-6.4-6.6 6.4-1.9-1.9z"/></symbol>
+  <symbol id="i-rute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3.5 21.5L14 4.5M3.5 21.5l13-14M3.5 21.5L19.5 11M3.5 21.5L10 3.5M3.5 21.5L20.5 16"/><path d="M5 16.2l3.6 2.6" stroke-width="2.6"/></g></symbol>
+  <symbol id="i-haxn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l13 13M3 3l15.5 10M3 3l9.5 15M3 3l16.5 6.5"/><path d="M6.5 4.7l-1.8 3.6" stroke-width="2.6"/><path d="M2 21.5h20" stroke-width="2.2"/></g></symbol>
+  <symbol id="i-growl" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1.5 9.5Q12 1 22.5 9.5L19.5 13Q12 23 4.5 13zM6 11.2l1.6 4.2 1.6-4.2zM14.8 11.2l1.6 4.2 1.6-4.2zM10.3 11.6l1.7 2.6 1.7-2.6z"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M19.5 2.8v4.6h-4.6"/></g><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-torch" viewBox="0 0 24 24"><path d="M9.8 11.5h4.4l-1.2 11h-2z"/><path d="M12 .8c2.1 3 4.2 4.6 4.2 7.3a4.2 4.2 0 0 1-8.4 0c0-1.7.8-2.7 1.7-3.5.1 1.5.7 2.3 1.4 2.5C10.6 4.9 11 2.9 12 .8z"/></symbol>
+  <symbol id="i-bengal" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5M4.6 4.6l3.5 3.5M15.9 15.9l3.5 3.5M4.6 19.4l3.5-3.5M15.9 8.1l3.5-3.5"/></g><circle cx="12" cy="12" r="3.4"/></symbol>
+  <symbol id="i-hat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 17.5c0-5.2 3.6-9 8-9s8 3.8 8 9z"/><path d="M3.2 17.5h17.6v2.6H3.2z"/><circle cx="12" cy="5.6" r="2.3"/></g></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 22.5V9M12 22.5L7 8.5M12 22.5l5-14M12 22.5L4.5 10.5M12 22.5l7.5-12"/><path d="M12 15c-3-3.5-6-1.5-3.6.4M12 15c3-3.5 6-1.5 3.6.4" stroke-width="2"/></g></symbol>
+  <symbol id="i-klim" viewBox="0 0 24 24"><path d="M5.5 1.5h2.2v21H5.5zM16.3 1.5h2.2v21h-2.2zM7.7 4.8h8.6V7H7.7zM7.7 10h8.6v2.2H7.7zM7.7 15.2h8.6v2.2H7.7z"/></symbol>
+</svg>
 <style>
-#game{position:fixed;inset:0}
+#game{position:fixed;inset:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #c{width:100%;height:100%;display:block;cursor:grab}
+.ico{width:1em;height:1em;fill:currentColor;flex:none}
+
+/* ================= HUD ================= */
 .hud{position:absolute;pointer-events:none;text-shadow:0 1px 3px #000}
-.tl{top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left))}
-.seg{font-family:"Grenze Gotisch",serif;font-size:32px;line-height:1.05}
-.stats{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
-.stats b{color:var(--ink);font-size:17px;margin-left:4px}
-.tr{top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));text-align:right;font-size:13px}
-#band{display:inline-block;padding:4px 10px;border-radius:4px;background:#1d2b26;font-weight:600;font-size:14px}
-#band.far{background:var(--ember)}
-.legend{margin-top:8px;color:var(--mut);display:grid;gap:2px}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px;vertical-align:-1px}
-.bc{bottom:18px;left:50%;transform:translateX(-50%);text-align:center;width:min(300px,60vw)}
-.bar{height:8px;background:#ffffff22;border-radius:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--snow);width:100%}
-.bc small{font-size:13px;color:var(--mut)}
-.bl{bottom:max(16px,env(safe-area-inset-bottom));left:max(16px,env(safe-area-inset-left));font-size:13px;color:var(--mut);max-width:40vw}
-#msgs{position:absolute;top:96px;left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;pointer-events:none;width:min(560px,90vw)}
-.m{background:#0c1311e0;border:1px solid #ffffff2a;padding:6px 12px;border-radius:4px;font-size:15px;transition:opacity .6s;text-align:center}
-.m.bad{border-color:var(--ember)}.m.good{border-color:#e8c25a}.m.out{opacity:0}
-#prompt{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);font-weight:600;background:#0c1311d9;border:1px solid #e8c25a;padding:6px 14px;border-radius:4px;pointer-events:none;display:none;white-space:nowrap}
-.ov{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1a2622ee,#070b0af5);padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow:auto;touch-action:pan-y}
+#game::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 50%,transparent 62%,#000a 100%)}
+.tl{top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));display:flex;align-items:flex-start;gap:12px;z-index:2}
+.medal{position:relative;width:92px;height:96px;flex:none}
+.medal::before{content:"";position:absolute;left:-16px;right:-16px;top:-10px;height:52px;background:var(--horns) center/contain no-repeat;filter:drop-shadow(0 2px 3px #000)}
+.medal .gem{position:absolute;left:50%;top:22px;width:54px;height:54px;margin-left:-27px;transform:rotate(45deg);
+  background:radial-gradient(circle at 40% 35%,#e3412c,#8e1610 55%,#3a0505);border:3px solid transparent;
+  border-image:linear-gradient(135deg,var(--iron-hi),var(--iron) 45%,var(--iron-lo)) 1;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000,inset 0 0 14px #0009,0 4px 10px #000c}
+.medal b{position:absolute;left:0;right:0;top:36px;text-align:center;font:700 21px/1 var(--f-ui);color:#fff;text-shadow:0 1px 0 #000,0 0 6px #000}
+.medal small{position:absolute;left:-6px;right:-6px;bottom:0;text-align:center;font:600 12px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.tlr{padding-top:6px}
+.seg{display:block;font-size:34px;line-height:1;margin:0 0 2px;padding-right:12px}
+.tlr .rule{width:min(320px,48vw);margin:4px 0 8px}
+.stats{display:flex;gap:6px;flex-wrap:wrap}
+.stats .kchip{font-size:14px;color:var(--mut)}
+.stats .kchip .ico{font-size:16px;color:var(--gold)}
+.stats b{color:var(--ink);font-size:17px;margin-left:2px}
+
+.tr{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:2}
+.mus{pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;
+  font:700 15px var(--f-ui);color:var(--ink);background:linear-gradient(180deg,#26333a,#11181b);
+  border:2px solid transparent;border-image:linear-gradient(180deg,var(--iron-hi),var(--iron) 45%,var(--iron-lo)) 1;box-shadow:0 0 0 1px #000,0 4px 10px #000a;text-shadow:0 1px 0 #000}
+.mus:hover{filter:brightness(1.2)}.mus:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mus .ico{font-size:18px;color:var(--gold)}
+.mus[hidden]{display:none}
+#bRes{background:linear-gradient(180deg,#b3271d,#5e0d0a)}
+#band{position:relative;display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 24px;font:700 15px/1.2 var(--f-ui);
+  background:linear-gradient(90deg,#0c0b0be6,#0c0b0bb8);box-shadow:0 2px 8px #0009;color:var(--ink)}
+#band::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:var(--bracket) center/100% 100% no-repeat}
+#band::after{content:"";order:-1;width:10px;height:10px;transform:rotate(45deg);border:2px solid var(--gold);background:var(--gold);box-shadow:0 0 8px #f2c64e99}
+#band.far{color:#fff;background:linear-gradient(90deg,#8e1610ee,#5e0d0acc);animation:kpulse 1s ease-in-out infinite alternate}
+#band.far::after{background:#fff;border-color:#fff;box-shadow:0 0 10px #ff4a36}
+@keyframes kpulse{from{box-shadow:0 0 0 #ff4a3600,0 2px 8px #0009}to{box-shadow:0 0 18px #ff4a36aa,0 2px 8px #0009}}
+.legend{padding:10px 14px 10px 12px;display:grid;gap:4px;font-size:13px;color:var(--mut);background:linear-gradient(180deg,#121a1ddd,#0a0f11dd)}
+.legend span{display:flex;align-items:center;gap:9px}
+.legend .dia{width:10px;height:10px;border-width:1.5px}
+
+.bc{bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);text-align:center;width:min(340px,56vw)}
+.bc .kbar-ends{margin:0 26px}
+.bc small{display:block;margin-top:5px;font:600 12px/1 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+
+.bl{bottom:max(14px,env(safe-area-inset-bottom));left:max(14px,env(safe-area-inset-left));font-size:13px;color:#cfc6b6;max-width:min(560px,42vw);
+  display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 12px;background:linear-gradient(90deg,#0c0b0bd0,#0c0b0b80 80%,transparent)}
+.bl span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.bl kbd,.bl .key{min-width:24px;height:24px;font-size:12px;padding:0 6px}
+.bl .mouse{width:16px;height:22px}
+
+#msgs{position:absolute;top:max(110px,calc(env(safe-area-inset-top) + 96px));left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;pointer-events:none;width:min(600px,90vw)}
+.m{position:relative;display:inline-flex;align-items:center;gap:10px;padding:7px 18px 7px 26px;font:600 16px/1.3 var(--f-ui);text-align:center;color:var(--ink);
+  text-shadow:0 1px 0 #000;background:linear-gradient(90deg,#0c0b0bee,#0c0b0bc4);box-shadow:0 3px 10px #000a;transition:opacity .6s,transform .6s}
+.m::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:var(--bracket) center/100% 100% no-repeat}
+.m::after{content:"";order:-1;flex:none;width:10px;height:10px;transform:rotate(45deg);border:2px solid #b9c0c3;background:#1a1410}
+.m.bad{color:#ffd9d0;background:linear-gradient(90deg,#4a0b08ee,#2a0605c4)}.m.bad::after{border-color:var(--bad);background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.m.good{color:#fff1cf}.m.good::after{border-color:var(--good);background:var(--good);box-shadow:0 0 8px var(--good)}
+.m.out{opacity:0;transform:translateY(-6px)}
+
+#prompt{position:absolute;bottom:88px;left:50%;transform:translateX(-50%);pointer-events:none;display:none;white-space:nowrap;
+  padding:9px 20px 9px 46px;font:700 17px/1.2 var(--f-ui);color:#fff3dd;text-shadow:0 1px 0 #000;
+  background:linear-gradient(180deg,#2a0b09f0,#140505f0);border:2px solid var(--ember);box-shadow:0 0 0 1px #000,inset 0 0 16px #000a,0 0 18px #e0462f55}
+#prompt::before{content:"";position:absolute;left:-18px;top:50%;width:40px;height:40px;margin-top:-20px;display:grid;place-items:center;
+  font:700 20px/1 var(--f-ui);color:#fff;background:radial-gradient(circle at 40% 35%,#e3412c,#8e1610 60%,#3a0505);
+  border:2px solid #d7dbd8;transform:rotate(45deg);box-shadow:0 0 0 1px #000,0 0 12px #ff4a2a88}
+#prompt::after{content:"!";position:absolute;left:-18px;top:0;bottom:0;width:40px;display:grid;place-items:center;font:700 20px/1 var(--f-ui);color:#fff}
+
+/* ================= overlays ================= */
+.ov{position:absolute;inset:0;display:grid;place-items:center;z-index:10;
+  padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));overflow:auto;touch-action:pan-y}
 .ov.hide{display:none}
-.card{max-width:540px}
-.card h1{font-family:"Grenze Gotisch",serif;font-weight:600;font-size:52px;line-height:1.05;margin:0 0 4px;text-wrap:balance}
-.card .sub{color:var(--ember);font-weight:600;margin:0 0 14px}
-.card p{margin:0 0 12px;color:#d6ddda}
-.card ul{margin:0 0 18px;padding-left:20px;color:#d6ddda}
-.card kbd{font:600 13px/1 "Source Sans 3",sans-serif;background:#ffffff1a;border:1px solid #ffffff33;border-radius:3px;padding:2px 6px}
-.card button{font:600 17px "Source Sans 3",sans-serif;background:var(--ember);color:#fff;border:0;border-radius:4px;padding:12px 22px;min-height:44px;cursor:pointer}
-.card button:focus-visible{outline:3px solid var(--snow);outline-offset:2px}
-.card small{display:block;margin-top:14px;color:var(--mut);font-size:13px}
-.bellpick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}.bellpick span{font-weight:600;margin-right:4px}
-.bellpick button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:8px 14px;border-radius:4px;border:2px solid #ffffff40;background:#0c1311;color:var(--ink);cursor:pointer}
-.bellpick button[aria-pressed=true]{border-color:var(--ember);background:#3a160c}
-.bellpick button:focus-visible{outline:3px solid var(--snow);outline-offset:2px}
-.sum{display:grid;grid-template-columns:1fr auto;gap:4px 20px;margin:0 0 16px}
-.sum span:nth-child(even){text-align:right;font-weight:600}
-#game{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.touch{display:none}
-body.tc .touch{display:block}body.tc .bl{display:none}
-#joy{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(28px,env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff40}
-#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#dfe6e3cc;box-shadow:0 2px 8px #0008}
-#joy small{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:13px;color:var(--mut);text-shadow:0 1px 3px #000}
-#btns{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,76px);gap:12px}
-#btns button{width:76px;height:76px;border-radius:50%;border:2px solid #ffffff55;background:#0c1311b3;color:var(--ink);font:600 15px "Source Sans 3",sans-serif;touch-action:none}
-#btns button.on{background:var(--ember);border-color:var(--ember)}
-#btns button.sel{background:#7a2a12;border-color:#ff8a3d;box-shadow:0 0 14px #ff6a2a88}
-#btns .klim{width:76px;height:76px}
-.mus{pointer-events:auto;margin-top:6px;font:600 13px "Source Sans 3",sans-serif;background:#0c1311b3;color:var(--ink);border:1px solid #ffffff44;border-radius:4px;padding:6px 10px;min-height:32px;cursor:pointer}
-#btns .klim.ready{background:#e8c25a;color:#141414;border-color:#e8c25a}
+.sub{color:var(--gold);font-weight:600;margin:0 0 14px}
+
+/* --- start menu: banner + panel --- */
+.shell{display:grid;grid-template-columns:300px minmax(0,860px);grid-template-rows:minmax(0,1fr);gap:34px;align-items:stretch;width:100%;max-width:1200px;height:min(calc(100vh - 36px),860px);height:min(calc(100dvh - 36px),860px)}
+.banner{position:relative;display:flex;flex-direction:column;align-items:center;padding:56px 22px 70px;text-align:center;
+  background:
+    repeating-linear-gradient(90deg,#ffffff05 0 2px,transparent 2px 5px),
+    linear-gradient(90deg,#1c0504 0%,#4c100d 14%,#5d1511 50%,#4c100d 86%,#1c0504 100%);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 44px),50% 100%,0 calc(100% - 44px));filter:drop-shadow(0 10px 24px #000)}
+.banner::before{content:"";position:absolute;left:10px;right:10px;top:0;bottom:30px;border-left:2px solid #c9a25a55;border-right:2px solid #c9a25a55;pointer-events:none}
+.rod{position:absolute;top:10px;left:-4px;right:-4px;height:10px;background:linear-gradient(180deg,var(--iron-hi),var(--iron) 45%,var(--iron-lo));box-shadow:0 0 0 1px #000,0 3px 6px #000}
+.crestbig{width:190px;height:112px;background:var(--crest) center/contain no-repeat;filter:drop-shadow(0 6px 8px #000)}
+.logo{font-size:56px;line-height:.95;margin:10px 0 2px}
+.logo-sub{margin:0 0 22px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;font-size:13px;color:var(--gold)}
+.banner .kmenu{width:calc(100% + 22px);margin:0 -11px 0 -11px}
+.banner .kmenu>*{padding-left:50px}
+.gobox{margin-top:auto;display:grid;justify-items:center;gap:8px;width:100%}
+.gobox small{color:#e3cfb3;font-size:13px;min-height:2.6em}
+.ver{margin:8px 0 0;font-size:12px;color:#c7a98a99}
+
+.card{max-width:none;display:flex;flex-direction:column;max-height:100%;min-height:0;padding:0}
+.card .scroll{overflow:auto;padding:22px 30px 26px;touch-action:pan-y;scrollbar-color:#8f979b #0d1214}
+.card p{margin:0 0 12px;color:#ddd5c6}
+.card small{display:block;margin-top:14px;color:var(--dim);font-size:13px}
+.card a{color:var(--gold)}
+.intro{font-size:17px}
+.intro b{color:var(--gold)}
+.rhelp{font-size:14px;color:var(--mut);margin:0 0 8px}
+
+/* Larve picker: portrait frames */
+.mpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin:0 0 8px}
+.mpick button,.pal button,.rmode button,.rpre{position:relative;cursor:pointer;color:var(--ink);
+  background:linear-gradient(180deg,#1c272b,#0c1113);border:2px solid #59646a;
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 18px #000a,0 2px 6px #000a;transition:border-color .15s,box-shadow .15s}
+.mpick button:hover,.pal button:hover,.rmode button:hover,.rpre:hover{border-color:#b7c0c4}
+.mpick button[aria-pressed=true],.pal button[aria-pressed=true],.rmode button[aria-pressed=true],.rpre[aria-pressed=true]{
+  border-color:var(--gold);color:#fff;background:linear-gradient(180deg,#5a1410,#2a0807);
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 22px #000c,0 0 0 1px #000,0 0 16px #ff4a2a77}
+.mpick button:focus-visible,.pal button:focus-visible,.rmode button:focus-visible,.rpre:focus-visible,.slot:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mpick button{display:block;padding:0;aspect-ratio:1/1.12;overflow:hidden;font:600 13px/1.15 var(--f-ui)}
+.mpick button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mpick button span{position:absolute;left:0;right:0;bottom:0;padding:18px 4px 6px;text-align:center;background:linear-gradient(transparent,#000d 55%);text-shadow:0 1px 0 #000}
+.mpick button[aria-pressed=true]::after{content:"";position:absolute;top:4px;left:50%;width:14px;height:14px;margin-left:-7px;background:var(--stud) center/contain no-repeat}
+.mpick button.pp span{color:#ffb38a}
+.mpick button.own{border-style:dashed}
+.mlabel{margin:0 0 10px}
+
+/* Glocken */
+.riem{margin:0 0 6px}
+.fellrow .sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:1px solid #8a8178}
+.rmode{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}.rmode>span{font-weight:700;color:var(--gold);margin-right:4px}
+.rmode button{font:700 15px var(--f-ui);min-height:46px;padding:8px 16px}
+.rpre{font:600 14px var(--f-ui);min-height:36px;padding:4px 12px;margin-left:6px}
+.slotwrap{overflow-x:auto;padding:4px 2px 6px}
+.slots{display:grid;grid-template-columns:repeat(15,minmax(44px,1fr));gap:4px;min-width:680px;padding:14px 8px 8px;
+  background:linear-gradient(180deg,#5a3a22,#3b2414 40%,#2a190e);border-radius:3px;
+  box-shadow:inset 0 0 0 1px #000,inset 0 2px 0 #8a5a36,inset 0 -2px 0 #120a05,0 4px 10px #000a;
+  outline:1px dashed #c9a25a66;outline-offset:-5px}
+.slot{position:relative;min-height:78px;border:1px solid #00000080;border-radius:2px;background:linear-gradient(180deg,#0a0705c0,#1a110a90);color:#c9b08a;cursor:pointer;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;box-shadow:inset 0 2px 6px #000c}
+.slot::before{content:"";width:16px;height:12px;margin-top:-10px;border:3px solid #b9c0c3;border-top:0;border-radius:0 0 9px 9px;box-shadow:0 1px 0 #000}
+.slot i{font-style:normal;font-size:22px;line-height:40px;color:#c9b08a99}.slot span{position:absolute;bottom:2px;font-size:11px;font-weight:600}
+.slot.full{border-color:#c9a35a;background:radial-gradient(ellipse at 50% 30%,#3a2a1a,#140d08)}.slot img{width:100%;max-width:64px;height:50px;object-fit:contain;filter:drop-shadow(0 2px 2px #000)}
+.rrow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center;margin:10px 0 0;font-weight:600}
+.rinfo2{min-height:1.5em;font-size:14px;color:var(--gold);margin:4px 0 8px}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.pal button{display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;align-items:center;min-height:60px;padding:6px 10px;font:15px var(--f-ui)}
+.pal button img{grid-row:span 2;width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 2px 2px #000)}.pal button b{font-size:14px}.pal button small{font-size:12px;color:var(--mut);display:block;margin:0}
+.pal .weg{grid-template-columns:1fr}
+
+/* Steuerung: keybinding rows */
+.binds{display:grid;grid-template-columns:max-content 1fr;gap:9px 18px;align-items:center;margin:4px 0 16px}
+.binds dt{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.binds dt i{font-style:normal;color:var(--dim);font-size:13px}
+.binds dd{margin:0;font-weight:600;color:var(--gold)}
+.binds dd small{display:inline;margin:0 0 0 6px;font-weight:400;color:var(--mut);font-size:13px}
+.tips{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:8px}
+.tips li{position:relative;padding-left:24px;color:#ddd5c6}
+.tips li::before{content:"";position:absolute;left:4px;top:.55em;width:9px;height:9px;transform:rotate(45deg);border:2px solid var(--gold);background:#1a1410}
+.cols3{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px}
+.cols3 span{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+
+/* pause */
+#pause.kback{background-color:transparent;background-image:var(--emb1),var(--emb2),radial-gradient(ellipse 90% 45% at 50% 108%,#9a140faa,transparent 70%),radial-gradient(ellipse 70% 80% at 50% 45%,#0a0808aa,#050404ee 85%)}
+.pausebox{width:min(380px,100%);padding:58px 26px 80px}
+.pausebox h1{font-size:60px;margin:6px 0 0}
+.pausebox .kmenu{width:calc(100% + 22px);margin:8px -11px 0}
+.pausebox .kmenu>*{width:100%;padding-left:54px}
+.kmenu>.def{color:#fff;background:linear-gradient(90deg,#b8291e 0%,#7c130e 55%,#7c130e00 100%)}
+.kmenu>.def::before{content:"";position:absolute;left:-6px;top:50%;width:46px;height:28px;transform:translateY(-50%);background:var(--crest) center/contain no-repeat}
+.kmenu:hover>.def:not(:hover),.kmenu:has(:focus-visible)>.def:not(:focus-visible){background:none}
+.kmenu:hover>.def:not(:hover)::before,.kmenu:has(:focus-visible)>.def:not(:focus-visible)::before{display:none}
+.pausebox small{display:block;margin-top:22px;font-size:13px;color:#e3cfb3cc}
+
+/* end */
+.endc{width:min(560px,100%);padding:44px 34px 30px;text-align:center}
+.endc h1{font-size:58px;margin:0;line-height:1}
+.endc .rule{margin:10px auto 14px;width:80%}
+.sum{display:grid;grid-template-columns:1fr auto;gap:6px 20px;margin:0 0 18px;text-align:left}
+.sum span{padding:4px 0;border-bottom:1px dashed #8f979b44}
+.sum span:nth-child(odd){color:var(--mut)}
+.sum span:nth-child(even){text-align:right;font-weight:700;color:var(--gold)}
+#verdict{color:#ddd5c6;margin:0 0 22px;font-style:italic}
+.btnrow{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+
+/* ================= touch ================= */
+.touch,#btns.touch,#joy.touch{display:none}
+body.tc .touch,body.tc #joy.touch{display:block}body.tc #btns.touch{display:grid}body.tc .bl{display:none}
+#joy{position:absolute;left:max(26px,env(safe-area-inset-left));bottom:max(30px,env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle,#0c1113aa 55%,#1b262acc 70%,#0000 71%);
+  box-shadow:0 0 0 4px #0a0a0a,0 0 0 7px #8f979b,0 0 0 9px #0a0a0a,0 6px 18px #000c}
+#joy::before{content:"";position:absolute;inset:-14px;background:var(--tipl) 0 50%/22px 12px no-repeat,var(--tipr) 100% 50%/22px 12px no-repeat}
+#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#ff8a5c,#c02c20 40%,#4a0806);box-shadow:0 0 0 3px #0a0a0a,0 0 0 5px #c9ced0,0 0 0 6px #000,0 4px 10px #000c}
+#joy small{position:absolute;bottom:-26px;left:-10px;right:-10px;text-align:center;font-size:12px;letter-spacing:.06em;color:var(--gold);text-shadow:0 1px 3px #000}
+#btns{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,78px);gap:12px}
+@media (max-height:760px){#btns{grid-template-columns:repeat(3,70px);gap:10px}#btns button{width:70px!important;height:70px!important}}
+#btns button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:78px;height:78px;border-radius:50%;
+  border:0;color:var(--ink);font:700 12px/1 var(--f-ui);touch-action:none;text-shadow:0 1px 0 #000;
+  background:radial-gradient(circle at 50% 35%,#26333acc,#0c1113e6 70%);
+  box-shadow:0 0 0 2px #050505,0 0 0 4px #8f979b,0 0 0 5px #050505,inset 0 0 14px #000,0 4px 10px #000a}
+#btns button .ico{font-size:26px;color:var(--gold)}
+#btns button.on{background:radial-gradient(circle at 50% 35%,#d6402f,#7e130d 70%);box-shadow:0 0 0 2px #050505,0 0 0 4px #e6c06a,0 0 0 5px #050505,0 0 16px #ff4a2a99}
+#btns button.on .ico{color:#fff}
+#btns button.sel{background:radial-gradient(circle at 50% 35%,#a33a12,#4a1006 70%);box-shadow:0 0 0 2px #050505,0 0 0 4px #ff8a3d,0 0 0 5px #050505,0 0 18px #ff6a2aaa}
+#btns button.ready,#btns .klim.ready{color:#1a120a;text-shadow:none;background:radial-gradient(circle at 50% 35%,#ffe29a,#d39a35 70%);box-shadow:0 0 0 2px #050505,0 0 0 4px #fff2c4,0 0 0 5px #050505,0 0 18px #f2c64ecc}
+#btns button.ready .ico{color:#3a1a05}
 body.tc .bc{bottom:max(24px,env(safe-area-inset-bottom))}
-body.tc #prompt{bottom:96px}
-@media(max-width:600px){.bl,.legend{display:none}.seg{font-size:24px}.card h1{font-size:40px}}
+body.tc #prompt{bottom:110px}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr;height:auto;gap:22px}
+  .banner{padding:40px 20px 60px}
+  .crestbig{width:140px;height:82px}.logo{font-size:46px}
+  .banner .kmenu{display:flex;justify-content:center;width:auto;margin:0}
+  .banner .kmenu>*{padding-left:46px;font-size:17px}
+  .gobox{margin-top:18px}
+  .card{max-height:none}
+}
+#start .banner .logo{margin-bottom:20px}
+/* start screen: three views – start (banner only), Krampus wählen, Bestenliste */
+#start[data-view="home"] .shell{grid-template-columns:minmax(0,560px);justify-content:center;height:auto}
+#start[data-view="home"] .card{display:none}
+#start[data-view="home"] .banner{min-height:min(600px,calc(100dvh - 60px))}
+#start:not([data-view="home"]) .banner{display:none}
+#start:not([data-view="home"]) .shell{grid-template-columns:minmax(0,880px);justify-content:center}
+#start[data-view="krampus"] .vbest,#start[data-view="best"] .vkrampus{display:none}
+.banner .modes{flex-wrap:wrap}
+.cardbar{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #ffffff1f;flex-wrap:wrap}
+.cardbar h2{flex:1;margin:0;font-size:30px;text-align:center}
+.cardbar .kbtn{min-height:44px}
+.hslist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;counter-reset:none}
+.hslist li{display:grid;grid-template-columns:3.2em 1fr auto;gap:10px;align-items:center;padding:7px 12px;background:#ffffff0a;border-radius:3px;font-size:16px}
+.hslist li{text-align:left}.hslist li .r{color:var(--gold);font-weight:700;text-align:right}.hslist li .s{font-variant-numeric:tabular-nums;font-weight:600}
+.hslist li.me{background:linear-gradient(90deg,#b8291e,#7c130e);color:#fff}.hslist li.me .r{color:#fff}
+.hslist li.gap{background:none;padding:0 12px;color:#e3cfb3aa;display:block;text-align:center}
+.hslist li.hsmsg{display:block;background:none;color:#e3cfb3cc}
+.hsform{margin:14px 0 6px;display:grid;gap:6px;text-align:left}
+.hsform label{font-weight:600;font-size:14px;color:#e3cfb3}
+.hsrow{display:flex;gap:8px}.hsrow input{flex:1;min-width:0;font:600 17px "Source Sans 3",sans-serif;padding:10px 12px;border-radius:4px;border:2px solid #ffffff40;background:#0c1311;color:#fff}
+.hsrow input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+#end .hslist{max-height:min(46vh,420px);overflow:auto;margin-bottom:12px}
+/* pause menu: the four buttons always stacked, also on smaller screens */
+.pausebox .kmenu{display:grid!important;width:calc(100% + 22px)!important;margin:8px -11px 0!important;justify-content:stretch}
+.pausebox .kmenu>*{width:100%;padding-left:54px;font-size:18px}
+.pausebox #pTitel{margin:12px 0 0;font-size:14px;min-height:1em}
+@media (max-height:620px){.pausebox{padding:36px 22px 64px}.pausebox h1{font-size:44px}.pausebox .crestbig{display:none}.pausebox .kmenu>*{min-height:40px}}
+@media (max-width:600px){.bl,.legend{display:none}.seg{font-size:24px}.binds{grid-template-columns:1fr}.binds dt{justify-content:flex-start}.card .scroll{padding:18px}}
 </style>
 <div id="game">
   <canvas id="c" tabindex="0"></canvas>
   <div class="hud tl">
-    <div class="seg" id="seg">Beim Wirt</div>
-    <div class="stats"><span>Spannung<b id="sc">0</b></span><span>Buam dawischt<b id="ct">0</b></span><span>Verwarnungen<b id="wr">0/3</b></span></div>
+    <div class="medal" aria-label="Spannung"><div class="gem"></div><b id="sc">0</b><small>Spannung</small></div>
+    <div class="tlr">
+      <span class="seg k-title" id="seg">Beim Wirt</span>
+      <div class="rule"></div>
+      <div class="stats">
+        <span class="kchip"><svg class="ico"><use href="#i-boy"/></svg>Buam dawischt<b id="ct">0</b></span>
+        <span class="kchip"><svg class="ico"><use href="#i-warn"/></svg>Verwarnungen<b id="wr">0/3</b></span>
+      </div>
+    </div>
   </div>
   <div class="hud tr">
+    <button id="bMenu" class="mus menu" aria-label="Menü (Esc)"><svg class="ico"><use href="#i-menu"/></svg>Menü</button>
     <div id="band">Bei da Pass</div>
-    <div class="legend">
-      <span>fad<i class="dot" style="background:#6d7f99"></i></span>
-      <span>Spannung (gut)<i class="dot" style="background:#ffc23d"></i></span>
-      <span>z'vü<i class="dot" style="background:#ff3b2f"></i></span>
-      <span>foppt di<i class="dot" style="background:#b36bff"></i></span>
+    <button id="bRes" class="mus" hidden>Ergebnis</button>
+    <div class="legend kf">
+      <span><i class="dia" style="border-color:#6d7f99;background:#6d7f99"></i>fad</span>
+      <span><i class="dia" style="border-color:#ffc23d;background:#ffc23d"></i>Spannung (gut)</span>
+      <span><i class="dia" style="border-color:#ff3b2f;background:#ff3b2f"></i>z'vü</span>
+      <span><i class="dia" style="border-color:#b36bff;background:#b36bff"></i>foppt di</span>
     </div>
   </div>
   <div id="msgs"></div>
   <div id="prompt"></div>
-  <div class="hud bc"><div class="bar"><i id="st"></i></div><small>Ausdauer</small></div>
+  <div class="hud bc"><div class="kbar-ends"><div class="kbar"><div class="trough"><i id="st"></i></div></div></div><small>Ausdauer</small></div>
   <div id="joy" class="touch"><div id="knob"></div><small>ganz = rennen</small></div>
   <div id="btns" class="touch">
-    <button id="bJump">Sprung</button><button id="bMep">Ruatn</button>
-    <button id="bHax">Haxn</button><button id="bGrom">Knurren</button>
-    <button id="bCam">Kamera</button><button id="bFackel">Fackel</button><button id="bBengal">Bengal</button>
-    <button id="bKlim" class="klim">Klettern</button>
+    <button id="bJump"><svg class="ico"><use href="#i-jump"/></svg>Sprung</button><button id="bMep"><svg class="ico"><use href="#i-rute"/></svg>Ruatn</button>
+    <button id="bHax"><svg class="ico"><use href="#i-haxn"/></svg>Haxn</button><button id="bGrom"><svg class="ico"><use href="#i-growl"/></svg>Knurren</button>
+    <button id="bCam"><svg class="ico"><use href="#i-cam"/></svg>Kamera</button><button id="bFackel"><svg class="ico"><use href="#i-torch"/></svg>Fackel</button>
+    <button id="bBengal"><svg class="ico"><use href="#i-bengal"/></svg>Bengal</button><button id="bGift"><svg class="ico"><use href="#i-gift"/></svg><span>Schenken (8)</span></button><button id="bHat"><svg class="ico"><use href="#i-hat"/></svg>Haubn</button>
+    <button id="bKlim" class="klim"><svg class="ico"><use href="#i-klim"/></svg>Klettern</button>
   </div>
-  <div class="hud bl"><kbd>WASD</kbd> gehen · <kbd>Shift</kbd> rennen · <kbd>Leertaste</kbd> springen · linke Maustaste Haxn · rechte Maustaste Ruatn · <kbd>R</kbd> knurren · <kbd>T</kbd> Fackel · <kbd>B</kbd> Bengal · <kbd>E</kbd> klettern · Maus bewegen Kamera · <kbd>Esc</kbd> Maus frei</div>
+  <div class="hud bl">
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gehen</span><span><kbd>Shift</kbd> rennen</span><span><kbd>Leertaste</kbd> springen</span>
+    <span><i class="mouse l"></i> Haxn</span><span><i class="mouse r"></i> Ruatn</span><span><kbd>R</kbd> knurren</span><span><kbd>T</kbd> Fackel</span><span><kbd>B</kbd> Bengal</span>
+    <span><kbd>E</kbd> klettern/übers Gitter</span><span><kbd>Q</kbd> Ruatn schenken</span><span><kbd>H</kbd> Haubn schnappn</span><span><kbd>Esc</kbd> Menü</span>
+  </div>
 
-  <div id="start" class="ov"><div class="card">
-    <h1>Krampuslauf</h1>
-    <p class="sub">Graue Testversion</p>
-    <p>Dei erster Lauf mit da Pass – durchs Bergdorf, über d’Kehre obi bis zum Dorfplatz. Vor und hinter euch laufen no zwoa andere Passn mit! Bleib beim Traktor, renn frei zwischen de Absperrgitter umanand und schreck de Leit – aber ned z'vü.</p>
-    <ul>
-      <li><kbd>WASD</kbd> gehen, dazu <kbd>Shift</kbd> zum Rennen</li>
-      <li><kbd>Leertaste</kbd> springen (die Glocke schlägt bei der Landung)</li>
-      <li><b>Rechte Maustaste</b> (oder <kbd>F</kbd>): mit der Ruatn zuschlagen. <b>Linke Maustaste</b> (oder <kbd>G</kbd>): gebückt auf d’Haxn schlagen. <kbd>R</kbd> knurren.</li><li><kbd>T</kbd> Fackel nehmen oder weglegen, <kbd>B</kbd> bengalisches Feuer. Feuer macht de Leit nervös.</li><li>Mit Ton spielen!</li><li>Gamecontroller: linker Stick gehen (ganz = rennen), rechter Stick Kamera, A springen, X Rute, Y Rute auf d’Haxn, B knurren, R1 klettern, Steuerkreuz hoch/runter Fackel/Bengal, Start = los.</li>
-      <li><kbd>E</kbd> an der Leiter hinter dem Traktor: aufs Holzgerüst. Bei de Buam, de di foppen (lila Kugel): übers Gitter.</li>
-      <li>Maus bewegen dreht die Kamera (nach einem Klick ins Bild wird der Mauszeiger gefangen, <kbd>Esc</kbd> gibt ihn frei). <kbd>←</kbd> <kbd>→</kbd> gehen auch.</li>
-    </ul>
-    <p>Gelbe Kugel über jemandem = Spannung, damit sammelst du Punkte. Rot = zu viel. Plärrn drei Kinder wegen dir, holn di d'Ordner aussi.</p>
-    <p class="touch"><b>Auf dem iPad:</b> Joystick links zum Gehen (ganz bis zum Rand = rennen), Tasten rechts zum Springen, Rute (Ruatn), Rute auf die Beine (Haxn), Knurren, Klettern, Fackel und Bengal. Wisch über den Bildschirm, um die Kamera zu drehen, oder tipp auf Kamera, um sie hinter dich zu setzen.</p>
-    <div class="bellpick" role="group" aria-label="Glocke wählen"><span>Dei Glocke:</span>
-      <button type="button" data-bt="big" aria-pressed="true">Große Rumpiglocke</button>
-      <button type="button" data-bt="small" aria-pressed="false">Ream mit Froschmaulschellen</button></div>
-    <button id="go">Auf geht's!</button>
-    <small id="load">Krampus-Modell wird geladen…</small>
-    <small>Wegwerf-Prototyp zum Testen der Regeln. Die Krampusse verwenden eine verkleinerte Version von Maske v3e und Körper v1; die Zuschauer, der Traktor und das Dorf sind einfache Modelle, und die Zahlen sind noch nicht abgestimmt. Alle Geräusche sind synthetisch erzeugt. Spielbar mit Tastatur oder mit Touch-Tasten auf einem Tablet. Die Mundart ist ein salzburgerisch-bairischer Anstrich, keine genaue Ortsmundart.</small>
+  <div id="start" class="ov kback"><div class="shell">
+    <aside class="banner">
+      <div class="rod"></div>
+      <div class="crestbig" aria-hidden="true"></div>
+      <h1 class="logo k-title">Krampuslauf</h1>
+      <nav class="kmenu modes" aria-label="Bereich"><button type="button" data-view="home" aria-current="page">Krampuslauf</button><button type="button" data-view="krampus">Krampus wählen</button><button type="button" data-view="best">Bestenliste</button><a href="schnitz.html">Schnitzwerkstatt</a></nav>
+      <div class="gobox">
+        <button id="go" class="kbtn big">Auf geht's!</button>
+        <small id="load">Krampus-Modell wird geladen…</small>
+      </div>
+    </aside>
+    <div class="card kf vkrampus"><div class="cardbar"><button type="button" class="kbtn alt back" data-view="home">← Zruck</button><h2 class="k-title">Krampus wählen</h2><button type="button" class="kbtn go2">Auf geht's!</button></div><div class="scroll">
+      <p class="intro">Dei erster Lauf mit da Pass <b>Lanijoni Teifin</b> – durchs Bergdorf, über d’Kehre obi bis zum Dorfplatz. Vor und hinter euch laufen no zwoa andere Passn mit! Bleib beim Traktor, renn frei zwischen de Absperrgitter umanand und schreck de Leit – aber ned z'vü.</p>
+
+      <h2 class="k-h">Larve</h2>
+      <section class="mask" aria-label="Larve">
+        <p class="mlabel"><b>Larve von eurer Pass</b> – alle Lanijoni Teifin tragen dieselbe:</p>
+        <div class="mpick" role="group" aria-label="Larve wählen">
+          <button type="button" data-m="v3e"><img src="img/maske-v3e.png" alt=""><span>Da Rotbraune</span></button>
+          <button type="button" data-m="alte"><img src="img/maske-alte.png" alt=""><span>Der Alte</span></button>
+          <button type="button" data-m="bergbock"><img src="img/maske-bergbock.png" alt=""><span>Der Bergbock</span></button>
+          <button type="button" data-m="schiache"><img src="img/maske-schiache.png" alt=""><span>Der Schiache</span></button>
+          <button type="button" data-m="schone"><img src="img/maske-schone.png" alt=""><span>Der Schöne</span></button>
+          <button type="button" data-m="schreier"><img src="img/maske-schreier.png" alt=""><span>Der Schreier</span></button>
+          <button type="button" data-m="p_vierhorn" class="pp"><img src="img/maske-p_vierhorn.png" alt=""><span>Der Vierhörnige</span></button>
+          <button type="button" data-m="p_vogel" class="pp"><img src="img/maske-p_vogel.png" alt=""><span>Der Vogelteifl</span></button>
+          <button type="button" data-m="p_gastein" class="pp"><img src="img/maske-p_gastein.png" alt=""><span>Der Gasteiner</span></button>
+        </div>
+        <p id="maskinfo" class="rhelp"></p>
+        <p class="rhelp">De letzten drei san Schiachperchten-Larven: breiter, mehr Hörner, und da Kiefer klappt auf, wennst brüllst.</p>
+        <p class="rhelp">Eigene Larven schnitzt du in da <a href="schnitz.html">Schnitzwerkstatt</a>. Wennst’ dort auf „Larve fertig“ drückst, steht’s da in da Liste.</p>
+      </section>
+
+      <h2 class="k-h">Fell</h2>
+      <section class="fell" aria-label="Fell">
+        <div class="rmode fellrow" role="group" aria-label="Fellfarbe wählen"><span>Dei Fell:</span>
+          <button type="button" data-fur="schwarz" aria-pressed="false"><i class="sw" style="background:#1e1a18"></i>Schwarz</button>
+          <button type="button" data-fur="dunkel" aria-pressed="false"><i class="sw" style="background:#3a2a20"></i>Dunkelbraun</button>
+          <button type="button" data-fur="ziege" aria-pressed="false"><i class="sw" style="background:#5a4330"></i>Goaßbraun</button>
+          <button type="button" data-fur="rotbraun" aria-pressed="false"><i class="sw" style="background:#4e2618"></i>Rotbraun</button>
+          <button type="button" data-fur="grau" aria-pressed="false"><i class="sw" style="background:#6e6a66"></i>Grau</button>
+          <button type="button" data-fur="weiss" aria-pressed="false"><i class="sw" style="background:#d8d2c6"></i>Schafweiß</button>
+        </div>
+        <p id="fellinfo" class="rhelp"></p>
+      </section>
+
+      <h2 class="k-h">Glocken</h2>
+      <section class="riem" aria-label="Glocken">
+        <div class="rmode" role="group" aria-label="Glocke wählen"><span>Dei Glocke:</span>
+          <button type="button" data-bt="big" aria-pressed="true">Große Rumpiglocke</button>
+          <button type="button" data-bt="ream" aria-pressed="false">Eigene Ream (bis 15 Glocken)</button>
+          <button type="button" data-bt="rollen" aria-pressed="false">Perchten-Rollen (2–4)</button></div>
+        <div id="rolEd" hidden>
+          <p class="rhelp">Rollen: hohle Stahlkugeln mit am Eisenkugerl drin, aufs Lederblatt unter da Ream gnietet, grad am Hintern. Bei jedem Schritt scheppern’s.</p>
+          <div class="rrow"><span class="rpres">Wie vü? <button type="button" class="rpre" data-rn="2">2</button><button type="button" class="rpre" data-rn="3">3</button><button type="button" class="rpre" data-rn="4">4</button></span>
+            <span id="rolinfo"></span></div>
+        </div>
+        <p class="rhelp">De andern Krampusse tragn des Gleiche wia du: alle a große Rumpiglocke, alle a Ream (jeder hängt sich seine eigenen Glocken dran) oder alle Rollen (jeder nimmt 2, 3 oder 4).</p>
+        <div id="riemEd" hidden>
+          <p class="rhelp">Wähl a Glocke aus da Liste und tipp auf a Öse. Kleine Glocken brauchen 1 Öse, große 3 (sie hängen an da mittleren).</p>
+          <div class="slotwrap"><div class="slots" id="slots"></div></div>
+          <div class="rrow"><span id="rinfo">Glocken werden geladen …</span>
+            <span class="rpres">Vorlagen: <button type="button" class="rpre" data-p="vol_15_gemengd">15 kloane</button><button type="button" class="rpre" data-p="zwaar">Schwaar</button><button type="button" class="rpre" data-p="zufall">Zufall</button><button type="button" class="rpre" data-p="leer">Leer</button></span></div>
+          <p id="rinfo2" class="rinfo2" aria-live="polite"></p>
+          <div class="pal" id="pal"></div>
+        </div>
+      </section>
+
+      <h2 class="k-h">Steuerung</h2>
+      <dl class="binds">
+        <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <i>oder</i> <kbd>←</kbd><kbd>→</kbd></dt><dd>Gehen</dd>
+        <dt><kbd class="key wide">Shift</kbd></dt><dd>Rennen</dd>
+        <dt><kbd class="key wide">Leertaste</kbd></dt><dd>Springen<small>die Glocke schlägt bei der Landung</small></dd>
+        <dt><i class="mouse r"></i> <i>oder</i> <kbd>F</kbd></dt><dd>Mit da Ruatn zuschlagen</dd>
+        <dt><i class="mouse l"></i> <i>oder</i> <kbd>G</kbd></dt><dd>Gebückt auf d’Haxn schlagen</dd>
+        <dt><kbd>R</kbd></dt><dd>Knurren</dd>
+        <dt><kbd>T</kbd> <kbd>B</kbd></dt><dd>Fackel nehmen/weglegen · bengalisches Feuer<small>Feuer macht de Leit nervös</small></dd>
+        <dt><kbd class="key red">E</kbd></dt><dd>Klettern · übers Gitter</dd>
+        <dt><kbd>Q</kbd></dt><dd>A kloane Ruatn schenken</dd>
+        <dt><kbd>H</kbd></dt><dd>Am Kind d’Haubn schnappn<small>Es kimmt übers Gitter und will’s zruck</small></dd>
+        <dt><kbd>Esc</kbd></dt><dd>Pause und Menü</dd>
+      </dl>
+      <ul class="tips">
+        <li>Maus bewegen dreht die Kamera (nach einem Klick ins Bild wird der Mauszeiger gefangen). <kbd>Esc</kbd> oder da Knopf <b>Menü</b> oben rechts hält’s Spiel an und macht’s Menü auf. Mit Ton spielen!</li>
+        <li><kbd>E</kbd> an der Leiter hinter dem Traktor: aufs Holzgerüst. Am Gitter springst mit <kbd>E</kbd> oder <kbd>Leertaste</kbd> jederzeit drüber – und wieder zruck. De Buam, de di foppen (lila Kugel), rennan dann davo.</li>
+        <li><kbd>Q</kbd> bei an Kind: a kloane Ruatn schenkn. Des Kind strahlt, d’Eltern werdn ruhiger. Du hast acht im Buschn.</li>
+        <li><kbd>H</kbd> bei an Kind mit Haubn: schnapp eahm d’Haubn! Des Kind kraxlt übers Gitter und rennt da nach. Dawischt’s di, kriagt’s sei Haubn zruck – oder du gibst’s eahm mit <kbd>H</kbd> freiwillig. Wennst des Kind mit da Ruatn erwischst, kichert’s nur – des plärrt ned.</li>
+        <li>Gamecontroller: linker Stick gehen (ganz = rennen), rechter Stick Kamera, A springen, X Rute, Y Rute auf d’Haxn, B knurren, R1 klettern/übers Gitter, L1 Ruatn schenken, Steuerkreuz links Haubn schnappn, Steuerkreuz hoch/runter Fackel/Bengal, Start = los und im Spiel Menü.</li>
+        <li class="touch"><b>Auf dem iPad:</b> Joystick links zum Gehen (ganz bis zum Rand = rennen), Tasten rechts zum Springen, Rute (Ruatn), Rute auf die Beine (Haxn), Knurren, Klettern (auch übers Gitter), Fackel, Bengal und Schenken (a Ruatn für a Kind). Wisch über den Bildschirm, um die Kamera zu drehen, oder tipp auf Kamera, um sie hinter dich zu setzen.</li>
+      </ul>
+      <h2 class="k-h">De Leit</h2>
+      <div class="cols3">
+        <span><i class="dia" style="border-color:#ffc23d;background:#ffc23d"></i>Gelbe Kugel = Spannung, damit sammelst du Punkte</span>
+        <span><i class="dia" style="border-color:#ff3b2f;background:#ff3b2f"></i>Rot = zu viel</span>
+        <span><i class="dia" style="border-color:#b36bff;background:#b36bff"></i>Lila = foppt di</span>
+      </div>
+      <p>Plärrn drei Kinder wegen dir, holn di d'Ordner aussi.</p>
+      <small>Playtest zum Ausprobieren der Regeln. Die Krampusse verwenden eine verkleinerte Version von Maske v3e und Körper v1; die Zuschauer sind prozedural gebaute Winterleut (Gsicht, Gwand, Hauben, Glühweinhäferl, Handy) mit Bewegung, das Dorf is a einfaches Modell, und die Zahlen sind noch nicht abgestimmt. Alle Geräusche sind synthetisch erzeugt. Spielbar mit Tastatur oder mit Touch-Tasten auf einem Tablet. Die Mundart ist ein salzburgerisch-bairischer Anstrich, keine genaue Ortsmundart.</small>
+    </div></div>
+      <div class="card kf vbest"><div class="cardbar"><button type="button" class="kbtn alt back" data-view="home">← Zruck</button><h2 class="k-title">Bestenliste</h2><button type="button" class="kbtn go2">Auf geht's!</button></div><div class="scroll">
+      <p class="rhelp" id="hsMode"></p>
+      <ol class="hslist" id="hsStart"><li class="hsmsg">Wird glodn …</li></ol>
+    </div></div>
+</div></div>
+
+  <div id="pause" class="ov hide kback"><div class="banner pausebox">
+    <div class="rod"></div>
+    <div class="crestbig" aria-hidden="true"></div>
+    <h1 class="k-title">Pause</h1>
+    <p class="sub">Da Lauf wart auf di.</p>
+    <nav class="kmenu"><button id="pWeiter" class="def">Weiter</button><button id="pMusik">Musik: an</button><button id="pNext">Nächstes Liedl</button><button id="pNeu">Neu anfangen</button></nav>
+    <p id="pTitel" class="sub" aria-live="polite"></p>
+    <small>Mit <kbd>Esc</kbd> oder am Controller mit Start geht’s weiter. „Neu anfangen“ bringt di zruck zum Startmenü (Larve, Glocken) – da Lauf geht dabei verlorn.</small>
   </div></div>
-
-  <div id="end" class="ov hide"><div class="card">
-    <h1 id="endT">Aus is!</h1>
+  <div id="end" class="ov hide kback"><div class="kf crowned endc">
+    <h1 id="endT" class="k-title">Aus is!</h1>
+    <div class="rule"></div>
     <p class="sub" id="endS"></p>
     <div class="sum" id="sum"></div>
     <p id="verdict"></p>
-    <button id="again">No amoi!</button>
+    <div class="hsform"><label for="hsName">Dei Nam für d’Bestenliste</label><div class="hsrow"><input id="hsName" maxlength="16" autocomplete="nickname" placeholder="z.B. Seppl"><button id="hsSend" class="kbtn">Eintragen</button></div><p id="hsInfo" class="rhelp" aria-live="polite"></p></div>
+    <ol class="hslist" id="hsEnd" hidden></ol>
+    <div class="btnrow"><button id="bua" class="kbtn alt">Als Bua weiterschaun</button><button id="again" class="kbtn">No amoi!</button></div>
   </div></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="musik.js"></script>
+<script src="highscore.js"></script>
 <script src="game.js"></script>
 <script>try{if('serviceWorker' in navigator&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}</script>
 </body>
